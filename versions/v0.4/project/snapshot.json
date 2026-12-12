@@ -1,0 +1,29 @@
+{
+  "version": "0.4",
+  "title": "远程仓库管理版",
+  "created": "2026-12-12",
+  "snapshot_type": "immutable-release",
+  "feature_ids": [
+    "R-024"
+  ],
+  "changes": [
+    "版本中心新增远程 Git 仓库地址和目标分支配置",
+    "增加本地 Git 初始化、Fetch 远程更新检查和提交预览",
+    "增加远程分支切换与跟踪",
+    "首次同步前自动备份，随后以远程分支为基线",
+    "常规拉取要求工作区干净、分支一致且只允许 fast-forward",
+    "新增仅监听本机的 Python Git API 服务"
+  ],
+  "validation": {
+    "python_syntax": "passed",
+    "javascript_syntax": "passed",
+    "html_id_validation": "passed",
+    "local_http_api": "passed",
+    "git_fetch_bootstrap_pull": "passed_using_local_bare_repository",
+    "dirty_worktree_guard": "passed",
+    "local_config_backup_ignore": "passed",
+    "private_metadata_http_guard": "passed",
+    "previous_snapshots": "v0.1-v0.3 byte-identical to v0.3 release",
+    "browser_visual_test": "not_completed_no_browser_binary_in_build_environment"
+  }
+}

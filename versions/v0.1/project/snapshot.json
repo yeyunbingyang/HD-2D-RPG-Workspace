@@ -1,0 +1,7 @@
+{
+  "version": "0.1",
+  "title": "Three.js 原生建模原型",
+  "created": "2026-12-12",
+  "snapshot_type": "immutable-baseline",
+  "note": "本目录保存知识库整合前的原始建模器文件。后续版本不得覆盖。"
+}

@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#142019">
+  <title>HD-2D 武侠 RPG · 研发工作台</title>
+  <link rel="stylesheet" href="./portal.css">
+</head>
+<body>
+<div class="app-shell">
+  <header class="global-header">
+    <a class="brand" href="#" data-page="workbench" aria-label="返回工作台">
+      <span class="brand-seal">逸</span>
+      <span class="brand-copy">
+        <b>HD-2D 武侠 RPG</b>
+        <small>GAME PRODUCTION WORKSPACE</small>
+      </span>
+    </a>
+    <nav class="main-nav" aria-label="主导航">
+      <button class="nav-item active" data-page="workbench"><span class="nav-icon">▦</span>建模工作台</button>
+      <button class="nav-item" data-page="knowledge"><span class="nav-icon">▤</span>技术知识库</button>
+      <button class="nav-item" data-page="roadmap"><span class="nav-icon">⌘</span>技术路线地图</button>
+      <button class="nav-item" data-page="versions"><span class="nav-icon">◷</span>版本中心</button>
+    </nav>
+    <div class="header-right">
+      <span class="version-status"><i></i><span id="header-version">v0.2</span></span>
+      <button class="header-link" id="header-version-link">版本记录 ↗</button>
+    </div>
+  </header>
+
+  <main class="main-content">
+    <section class="page active" id="page-workbench">
+      <div class="page-toolbar">
+        <div>
+          <div class="eyebrow">EDITOR / NATIVE PROCEDURAL MODELING</div>
+          <h1>建模工作台</h1>
+          <p>Three.js 原生几何建模 · 当前运行版本 <b id="workbench-version">v0.2</b></p>
+        </div>
+        <div class="toolbar-actions">
+          <span class="safe-note"><i></i>历史版本只读运行，不覆盖当前文件</span>
+          <button class="outline-button" id="return-current">返回当前版本</button>
+        </div>
+      </div>
+      <div class="workbench-frame-wrap">
+        <iframe id="workbench-frame" title="Three.js 建模工作台" src="./versions/v0.2/project/modeler/index.html"></iframe>
+      </div>
+    </section>
+
+    <section class="page" id="page-knowledge">
+      <div class="page-toolbar compact">
+        <div>
+          <div class="eyebrow">REFERENCE / GAME ART & TECHNIQUE</div>
+          <h1>技术知识库</h1>
+          <p>整合此前《逸剑风云决》制作解析与 Three.js HD-2D 实现手册，原有章节、图表和截图保持独立文档内容。</p>
+        </div>
+        <a class="outline-button link-button" href="./docs/knowledge.html" target="_blank" rel="noopener">单独打开知识库 ↗</a>
+      </div>
+      <div class="knowledge-frame-wrap">
+        <iframe id="knowledge-frame" title="HD-2D 技术知识库" src="./docs/knowledge.html"></iframe>
+      </div>
+    </section>
+
+    <section class="page" id="page-roadmap">
+      <div class="page-toolbar">
+        <div>
+          <div class="eyebrow">DEVELOPMENT / TECHNICAL ROADMAP</div>
+          <h1>技术路线地图</h1>
+          <p>用编号追踪每项能力的状态、依赖关系、实现内容和后续任务。状态只记录已经交付的内容，不把计划当成已完成。</p>
+        </div>
+        <div class="toolbar-actions">
+          <span class="legend"><i class="done"></i>已实现 <i class="partial"></i>部分实现 <i class="todo"></i>待开发</span>
+        </div>
+      </div>
+
+      <div class="roadmap-overview">
+        <div class="metric-card"><small>已实现模块</small><strong id="metric-done">—</strong><span>可在当前工作台验证</span></div>
+        <div class="metric-card"><small>部分实现</small><strong id="metric-partial">—</strong><span>具备基础，仍需扩展</span></div>
+        <div class="metric-card"><small>待开发模块</small><strong id="metric-todo">—</strong><span>尚未纳入当前原型</span></div>
+        <div class="metric-card"><small>当前基线版本</small><strong>v0.2</strong><span>知识库与版本管理整合版</span></div>
+      </div>
+
+      <article class="roadmap-card">
+        <div class="section-title">
+          <div><span class="eyebrow">SYSTEM DEPENDENCY MAP</span><h2>研发主路线</h2></div>
+          <span class="muted-tag">从资产生成到可玩的 HD-2D RPG</span>
+        </div>
+        <div class="route-map">
+          <div class="route-node complete"><span class="route-id">R01</span><b>原生建模基础</b><small>Geometry / Mesh / Material</small><em>已实现</em></div>
+          <div class="route-arrow">→</div>
+          <div class="route-node complete"><span class="route-id">R02</span><b>场景编辑器</b><small>选择 / 变换 / 层级 / 保存</small><em>已实现</em></div>
+          <div class="route-arrow">→</div>
+          <div class="route-node partial"><span class="route-id">R03</span><b>参数化资产</b><small>建筑组件 / 材质参数</small><em>部分实现</em></div>
+          <div class="route-arrow">→</div>
+          <div class="route-node todo"><span class="route-id">R04</span><b>地形工具链</b><small>Tilemap / Autotile / 高差</small><em>待开发</em></div>
+          <div class="route-arrow">→</div>
+          <div class="route-node todo"><span class="route-id">R05</span><b>角色与渲染</b><small>Sprite / 光照 / 后期</small><em>待开发</em></div>
+          <div class="route-arrow">→</div>
+          <div class="route-node todo"><span class="route-id">R06</span><b>RPG 玩法系统</b><small>移动 / 战斗 / 剧情 / 存档</small><em>待开发</em></div>
+        </div>
+        <p class="route-caption">依赖顺序：先稳定资产和场景编辑，再建立地形与角色表现，最后接入玩法系统。GLB 是可选资产交换格式，不是当前建模的前置条件。</p>
+      </article>
+
+      <div class="roadmap-columns">
+        <article class="roadmap-card">
+          <div class="section-title"><div><span class="eyebrow">IMPLEMENTED</span><h2>已实现 · 可验证</h2></div><span class="count-pill green" id="done-count">0</span></div>
+          <div id="done-list" class="task-list"></div>
+        </article>
+        <article class="roadmap-card">
+          <div class="section-title"><div><span class="eyebrow">IN PROGRESS / PARTIAL</span><h2>部分实现 · 需完善</h2></div><span class="count-pill amber" id="partial-count">0</span></div>
+          <div id="partial-list" class="task-list"></div>
+        </article>
+        <article class="roadmap-card">
+          <div class="section-title"><div><span class="eyebrow">BACKLOG</span><h2>待开发 · 后续路线</h2></div><span class="count-pill gray" id="todo-count">0</span></div>
+          <div id="todo-list" class="task-list"></div>
+        </article>
+      </div>
+
+      <article class="roadmap-card change-record">
+        <div class="section-title"><div><span class="eyebrow">CHANGE TRACE</span><h2>本次版本修改记录</h2></div><span class="muted-tag">v0.1 → v0.2</span></div>
+        <div class="change-grid">
+          <div class="change-column before"><b>v0.1 修改前</b><ul><li>独立 Three.js 原生建模器</li><li>模型生成、变换、属性编辑</li><li>JSON 场景保存与 GLB 导出</li><li>没有统一导航、知识库入口和研发路线记录</li></ul></div>
+          <div class="change-arrow">→</div>
+          <div class="change-column after"><b>v0.2 修改后</b><ul><li>新增统一顶部导航和工作台入口</li><li>嵌入原知识性 HTML，保留原章节与图表</li><li>新增编号技术路线、实现状态和依赖图</li><li>新增版本中心、历史快照、下载和切换</li><li>保留 v0.1 原始文件，不覆盖旧版本</li></ul></div>
+        </div>
+      </article>
+    </section>
+
+    <section class="page" id="page-versions">
+      <div class="page-toolbar">
+        <div>
+          <div class="eyebrow">RELEASES / SNAPSHOTS / ROLLBACK</div>
+          <h1>版本中心</h1>
+          <p>每个版本都是独立快照。切换版本只改变工作台加载的代码，不会删除或覆盖其他版本。</p>
+        </div>
+        <div class="toolbar-actions"><span class="safe-note"><i></i>不可变历史快照</span></div>
+      </div>
+      <div class="version-alert">
+        <span class="alert-icon">↶</span>
+        <div><b>安全回退机制</b><p>“切换到此版本”会在工作台中运行该版本的独立副本；当前工作目录和其他历史快照不会被覆盖。任何后续修改都应先创建新版本快照。</p></div>
+      </div>
+      <div class="version-current-card">
+        <div><span class="eyebrow">ACTIVE WORKBENCH VERSION</span><h2 id="active-version-title">v0.2 · 整合管理版</h2><p id="active-version-summary">当前工作台运行的版本。</p></div>
+        <button class="primary-button" id="restore-latest">切回最新版本</button>
+      </div>
+      <div class="section-title version-list-title"><div><span class="eyebrow">VERSION HISTORY</span><h2>历史版本与修改记录</h2></div><span class="muted-tag">按版本编号排序</span></div>
+      <div id="version-list" class="version-list"></div>
+      <article class="roadmap-card version-rules">
+        <div class="section-title"><div><span class="eyebrow">VERSION POLICY</span><h2>后续每次修改必须遵循</h2></div></div>
+        <ol>
+          <li><b>先存档：</b>开始修改前，确认当前稳定版本已存在于 <code>versions/</code>，禁止直接覆盖历史目录。</li>
+          <li><b>再开发：</b>只修改根目录工作副本 <code>modeler/</code> 和相关工作文件，不在历史快照内直接开发。</li>
+          <li><b>后编号：</b>功能验证通过后，生成新版本快照、更新变更日志和技术路线状态。</li>
+          <li><b>可回退：</b>版本中心切换到任意历史模型器；需要恢复开发基线时，从对应快照复制回工作目录。</li>
+          <li><b>留痕：</b>每条修改记录必须有版本号、功能编号、修改前状态、修改后状态和验证结果。</li>
+        </ol>
+        <div class="script-box"><span>Windows PowerShell · 新版本归档脚本</span><code>powershell -ExecutionPolicy Bypass -File .\scripts\publish-version.ps1 -Version "0.3" -Title "地形笔刷原型" -Summary "新增地形绘制和拼接" -Changes "R04 地形画笔" "新增 Tilemap 数据"</code></div>
+      </article>
+    </section>
+  </main>
+  <footer class="global-footer">
+    <span>HD-2D GAME DEV WORKSPACE</span>
+    <span>原生 Three.js 优先 · GLB 按需接入 · 版本快照不可覆盖</span>
+    <span id="footer-version">WORKSPACE v0.2</span>
+  </footer>
+</div>
+<script src="./portal.js"></script>
+</body>
+</html>

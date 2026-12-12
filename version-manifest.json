@@ -1,0 +1,87 @@
+{
+  "project": "HD-2D 武侠 RPG 制作工作台",
+  "currentVersion": "0.4.1",
+  "versioningPolicy": "历史快照不可覆盖；新开发只在根目录工作副本进行；发布时创建新的 versions/vX.Y/project 快照。",
+  "versions": [
+    {
+      "id": "0.1",
+      "title": "Three.js 原生建模原型",
+      "date": "2026-12-12",
+      "status": "archived",
+      "summary": "知识库整合前的独立建模器，作为不可变修改前基线保留。包含原生几何建模、场景对象编辑、属性面板、JSON 保存和 GLB 导出。",
+      "modelerPath": "./versions/v0.1/project/index.html",
+      "packagePath": "./releases/v0.1.zip",
+      "snapshotPath": "./versions/v0.1/project/",
+      "changes": [
+        "原生几何建模",
+        "场景对象编辑",
+        "JSON 保存 / GLB 导出"
+      ]
+    },
+    {
+      "id": "0.2",
+      "title": "知识库与研发管理整合版",
+      "date": "2026-12-12",
+      "status": "archived",
+      "summary": "接入知识性 HTML、技术路线地图、版本中心和历史快照切换；原建模器核心作为独立模块保留。",
+      "modelerPath": "./versions/v0.2/project/modeler/index.html",
+      "packagePath": "./releases/v0.2.zip",
+      "snapshotPath": "./versions/v0.2/project/",
+      "changes": [
+        "顶部导航整合",
+        "知识库接入",
+        "技术路线编号",
+        "版本快照与切换"
+      ]
+    },
+    {
+      "id": "0.3",
+      "title": "参数化中式民居编辑器",
+      "date": "2026-12-12",
+      "status": "archived",
+      "summary": "在 v0.2 的工作台基础上新增参数化中式民居编辑器，墙体、台基、屋顶、檐口、门窗、前廊可独立调节；参数随场景 JSON 保存。",
+      "modelerPath": "./versions/v0.3/project/modeler/index.html",
+      "packagePath": "./releases/v0.3.zip",
+      "snapshotPath": "./versions/v0.3/project/",
+      "changes": [
+        "R-013 参数化建筑",
+        "屋顶与飞檐调参",
+        "门窗组件调参",
+        "独立材质配色",
+        "建筑参数 JSON"
+      ]
+    },
+    {
+      "id": "0.4",
+      "title": "远程仓库管理版",
+      "date": "2026-12-12",
+      "status": "archived",
+      "summary": "版本中心新增远程 Git 仓库配置、Fetch 更新检查、分支跟踪、首次同步备份和 fast-forward-only 拉取。",
+      "modelerPath": "./versions/v0.4/project/modeler/index.html",
+      "packagePath": "./releases/v0.4.zip",
+      "snapshotPath": "./versions/v0.4/project/",
+      "changes": [
+        "R-024 远程 Git 仓库管理",
+        "设置 HTTPS / SSH 仓库地址",
+        "Fetch 检查远程提交",
+        "分支切换与跟踪",
+        "首次同步自动备份",
+        "Fast-forward-only 拉取"
+      ]
+    },
+    {
+      "id": "0.4.1",
+      "title": "建模工作台修复版",
+      "date": "2026-12-12",
+      "status": "current",
+      "summary": "修复属性面板旋转输入，并在场景 JSON 导入失败时保留原有场景。",
+      "modelerPath": "./versions/v0.4.1/project/modeler/index.html",
+      "packagePath": "./releases/v0.4.1.zip",
+      "snapshotPath": "./versions/v0.4.1/project/",
+      "changes": [
+        "修复三个轴的数值旋转输入",
+        "校验并完整构建新场景后再替换原场景，保留旧版建筑材质兼容性"
+      ]
+    }
+  ]
+}

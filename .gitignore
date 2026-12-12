@@ -1,0 +1,14 @@
+# Local-only workspace state
+.hd2d/
+backups/
+history/
+
+# Python runtime
+__pycache__/
+*.pyc
+
+# Node / build artifacts
+node_modules/
+dist/
+.DS_Store
+Thumbs.db

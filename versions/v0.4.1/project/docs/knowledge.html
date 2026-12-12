@@ -1,0 +1,894 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="light">
+<title>《逸剑风云决》制作解析 × HD-2D Three.js 复刻整合手册</title>
+<style>
+:root{
+  --bg:#f3f0e8;--paper:#fffdf8;--ink:#242b28;--muted:#69736c;--line:#e3dfd3;
+  --green:#315d4b;--green2:#e8f0e9;--gold:#b77a32;--gold2:#f6eddd;
+  --blue:#486d83;--blue2:#eaf1f5;--red:#a85645;--shadow:0 14px 36px rgba(48,55,46,.08);
+  --radius:18px;--mono:ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:90px}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,"PingFang SC","Microsoft YaHei",system-ui,sans-serif;line-height:1.68}
+a{color:var(--green);text-decoration:none}
+a:hover{text-decoration:underline}
+button,input{font:inherit}
+.topbar{position:sticky;top:0;z-index:20;background:rgba(255,253,248,.92);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.topbar-inner{max-width:1440px;margin:auto;padding:12px 24px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:.02em}
+.brand-mark{width:32px;height:32px;border-radius:9px;background:var(--green);color:#fff;display:grid;place-items:center;font-size:17px}
+.top-actions{display:flex;align-items:center;gap:10px}
+.pill{border:1px solid var(--line);background:var(--paper);border-radius:999px;padding:6px 11px;font-size:12px;color:var(--muted)}
+.layout{max-width:1440px;margin:auto;display:grid;grid-template-columns:248px minmax(0,1fr);gap:26px;padding:26px 24px 70px}
+.sidebar{position:sticky;top:78px;align-self:start;max-height:calc(100vh - 96px);overflow:auto;padding:16px 12px;background:rgba(255,253,248,.72);border:1px solid var(--line);border-radius:16px}
+.side-label{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:#8b9189;font-weight:800;padding:8px 10px}
+.sidebar a{display:flex;gap:10px;align-items:center;padding:8px 10px;border-radius:9px;color:#4d5951;font-size:13px}
+.sidebar a:hover{background:var(--green2);text-decoration:none;color:var(--green)}
+.sidebar .num{font-family:var(--mono);font-size:10px;color:#9b9c91;width:18px}
+main{min-width:0}
+.hero{background:linear-gradient(120deg,#203d32,#315d4b 56%,#54745c);border-radius:24px;padding:34px 36px;color:#fff;box-shadow:var(--shadow);position:relative;overflow:hidden}
+.hero:after{content:"";position:absolute;width:330px;height:330px;border:1px solid rgba(255,255,255,.13);border-radius:50%;right:-80px;top:-160px;box-shadow:0 0 0 30px rgba(255,255,255,.035),0 0 0 70px rgba(255,255,255,.025)}
+.eyebrow{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#d7e6d8;font-weight:800}
+.hero h1{font-size:clamp(28px,4vw,44px);line-height:1.18;margin:12px 0 12px;max-width:850px;letter-spacing:-.03em}
+.hero p{max-width:800px;color:#e1ebe2;margin:0;font-size:15px}
+.hero-meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+.hero-meta span{border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.08);padding:6px 10px;border-radius:999px;font-size:11px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:18px 0 28px}
+.stat{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:15px 16px}
+.stat strong{display:block;font-size:23px;line-height:1.2;color:var(--green);letter-spacing:-.03em}
+.stat span{font-size:11px;color:var(--muted)}
+.section{margin-top:34px}
+.section-head{display:flex;align-items:flex-end;justify-content:space-between;gap:18px;margin-bottom:15px}
+.kicker{font-family:var(--mono);font-size:11px;color:var(--gold);font-weight:700;letter-spacing:.08em}
+h2{font-size:25px;line-height:1.25;margin:4px 0 0;letter-spacing:-.025em}
+h3{font-size:17px;margin:0 0 8px;line-height:1.35}
+h4{font-size:14px;margin:0 0 6px}
+.lead{color:var(--muted);font-size:14px;max-width:820px;margin:8px 0 0}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);padding:20px;box-shadow:0 4px 18px rgba(48,55,46,.035)}
+.card + .card{margin-top:14px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.grid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.tag{display:inline-flex;align-items:center;border-radius:999px;padding:4px 9px;font-size:10px;font-weight:800;letter-spacing:.02em;background:var(--green2);color:var(--green)}
+.tag.gold{background:var(--gold2);color:#8b5a20}.tag.blue{background:var(--blue2);color:var(--blue)}.tag.red{background:#f7eae6;color:var(--red)}
+.small{font-size:12px;color:var(--muted)}
+.callout{padding:14px 16px;border-radius:12px;background:var(--green2);border-left:3px solid var(--green);font-size:13px;color:#355443}
+.callout.gold{background:var(--gold2);border-left-color:var(--gold);color:#765326}
+.callout.blue{background:var(--blue2);border-left-color:var(--blue);color:#3f6176}
+.diagram{width:100%;height:auto;display:block}
+.diagram-wrap{background:#faf8f1;border:1px solid var(--line);border-radius:14px;padding:14px;overflow:hidden}
+.diagram-caption{font-size:11px;color:var(--muted);margin:9px 2px 0}
+.flow{display:flex;align-items:stretch;gap:8px;flex-wrap:wrap}
+.flow .step{flex:1 1 120px;min-width:0;background:#f8f6ef;border:1px solid var(--line);border-radius:12px;padding:12px;text-align:center}
+.flow .step b{display:block;font-size:12px;margin-bottom:3px}
+.flow .step span{font-size:10px;color:var(--muted)}
+.flow .arrow{align-self:center;color:#a18b67;font-size:18px;font-weight:800}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th{text-align:left;color:#657168;background:#f5f3ec;font-weight:800}
+th,td{padding:10px 11px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+code,pre{font-family:var(--mono)}
+pre{margin:0;white-space:pre;overflow:auto;background:#1f2926;color:#e5eee6;border-radius:12px;padding:16px;font-size:11px;line-height:1.65;tab-size:2}
+.inline-code{font-family:var(--mono);background:#f0eee7;border:1px solid #e4e0d5;border-radius:5px;padding:1px 5px;font-size:.9em}
+.code-head{display:flex;justify-content:space-between;align-items:center;margin:0 0 8px}
+.copy{border:1px solid var(--line);background:var(--paper);border-radius:8px;padding:5px 9px;font-size:11px;color:var(--muted);cursor:pointer}
+.copy:hover{border-color:var(--green);color:var(--green)}
+.note{font-size:11px;color:var(--muted)}
+.checklist{display:grid;gap:8px}
+.check{display:flex;gap:10px;align-items:flex-start;font-size:13px}
+.check:before{content:"✓";flex:0 0 19px;height:19px;border-radius:6px;background:var(--green2);color:var(--green);display:grid;place-items:center;font-size:11px;font-weight:900}
+.phase{display:grid;grid-template-columns:38px 1fr;gap:12px;padding:15px 0;border-bottom:1px solid var(--line)}
+.phase:last-child{border-bottom:0}
+.phase-num{width:32px;height:32px;border-radius:10px;background:var(--green);color:#fff;display:grid;place-items:center;font-family:var(--mono);font-weight:800;font-size:12px}
+.phase h3{margin:0 0 5px}
+.phase p{font-size:12px;color:var(--muted);margin:0 0 7px}
+.phase ul{margin:0;padding-left:17px;font-size:12px;color:#515d55}
+.tree{background:#f8f6ef;border:1px solid var(--line);border-radius:12px;padding:16px;font:11px/1.8 var(--mono);white-space:pre;overflow:auto;color:#415347}
+.slider-box{background:linear-gradient(135deg,#eef2e8,#f7ead9);border-radius:14px;padding:16px;border:1px solid var(--line)}
+.slider-row{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.slider-row strong{font-size:23px;color:var(--green);font-family:var(--mono)}
+input[type=range]{width:100%;accent-color:var(--green);margin:13px 0 4px}
+.day-scene{height:118px;border-radius:11px;overflow:hidden;position:relative;background:linear-gradient(#8eb5c2,#e7d4a6);transition:background .25s}
+.day-sun{position:absolute;width:36px;height:36px;border-radius:50%;background:#ffe7a1;top:22px;left:50%;transform:translateX(-50%);box-shadow:0 0 32px rgba(255,226,152,.7)}
+.hill{position:absolute;bottom:-35px;width:75%;height:95px;border-radius:50% 50% 0 0;background:#6d8c68;left:-8%}
+.hill.two{left:40%;bottom:-48px;background:#4d705c;width:80%}
+.house-mini{position:absolute;bottom:22px;left:50%;transform:translateX(-50%);width:70px;height:40px;background:#bd9160;border:2px solid #6c5140}
+.house-mini:before{content:"";position:absolute;left:-10px;top:-20px;border-left:45px solid transparent;border-right:45px solid transparent;border-bottom:25px solid #6e4b3a}
+.house-mini:after{content:"";position:absolute;bottom:0;left:27px;width:14px;height:25px;background:#634c3b}
+.lantern{position:absolute;right:25%;top:56px;width:11px;height:17px;background:#e9a74b;border-radius:3px;box-shadow:0 0 16px 5px rgba(255,169,62,.6);opacity:0;transition:opacity .25s}
+.day-label{position:absolute;left:12px;top:10px;color:#34453d;font-size:10px;font-weight:800;letter-spacing:.08em}
+.badge-row{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
+.footer{margin-top:42px;padding:20px;border-top:1px solid var(--line);color:#7b837c;font-size:11px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+@media(max-width:1000px){.layout{grid-template-columns:1fr}.sidebar{position:relative;top:auto;max-height:none;display:flex;flex-wrap:wrap;gap:2px}.side-label{width:100%}.sidebar a{padding:6px 8px}.stats{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:680px){.layout{padding:14px 12px 45px}.topbar-inner{padding:10px 14px}.hero{padding:25px 22px}.grid2,.grid3{grid-template-columns:1fr}.grid4{grid-template-columns:repeat(2,1fr)}.section-head{display:block}.section-head .tag{margin-top:8px}.card{padding:15px}.stats{gap:8px}.stat{padding:12px}.stat strong{font-size:19px}.sidebar{padding:9px}}
+@media print{.topbar,.sidebar,.copy,input[type=range]{display:none!important}.layout{display:block;padding:0;max-width:none}.hero{background:#315d4b!important;print-color-adjust:exact}.card{break-inside:avoid;box-shadow:none}.section{break-inside:auto}body{background:#fff}.footer{break-inside:avoid}}
+
+.shot-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.shot-card{min-width:0;background:#fffdf8;border:1px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:0 4px 18px rgba(48,55,46,.035)}
+.shot-card a.image-link{display:block;overflow:hidden;background:#e8e4d9}
+.shot-card img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;transition:transform .25s ease}
+.shot-card:hover img{transform:scale(1.025)}
+.shot-caption{padding:11px 12px 12px}
+.shot-caption b{display:block;font-size:13px;margin-bottom:3px}
+.shot-caption span{display:block;font-size:10px;color:var(--muted)}
+.shot-caption a{font-size:10px}
+.gallery-note{font-size:11px;color:var(--muted);margin-top:12px}
+@media(max-width:1000px){.shot-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.shot-grid{grid-template-columns:1fr}}
+
+
+.inline-shot{display:grid;grid-template-columns:minmax(220px,38%) 1fr;gap:16px;align-items:center;background:#fffdf8;border:1px solid var(--line);border-radius:14px;padding:10px;margin:14px 0}
+.inline-shot a{display:block;overflow:hidden;border-radius:9px;background:#e8e4d9}
+.inline-shot img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover}
+.inline-shot b{display:block;font-size:13px;margin-bottom:5px}
+.inline-shot p{font-size:12px;color:var(--muted);margin:0 0 6px}
+.inline-shot small{font-size:10px;color:#899188}
+@media(max-width:680px){.inline-shot{grid-template-columns:1fr}}
+
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand"><span class="brand-mark">逸</span><span>《逸剑风云决》× HD-2D · 整合技术手册</span></div>
+    <div class="top-actions"><span class="pill">整合两次讨论</span><span class="pill">独立 HTML · 离线可查看</span></div>
+  </div>
+</header>
+
+<div class="layout">
+<aside class="sidebar">
+  <div class="side-label">快速导航 / CONTENTS</div>
+  <a href="#original"><span class="num">01</span>原作制作方式</a>
+  <a href="#game-gallery"><span class="num">02</span>真实游戏截图</a>
+  <a href="#comparison"><span class="num">03</span>原作与复刻路线对照</a>
+  <a href="#overview"><span class="num">04</span>整体制作思路</a>
+  <a href="#architecture"><span class="num">05</span>渲染架构图</a>
+  <a href="#sprite"><span class="num">06</span>人物 Sprite Sheet</a>
+  <a href="#building"><span class="num">07</span>3D 建筑像素贴图</a>
+  <a href="#terrain"><span class="num">08</span>地形拼接系统</a>
+  <a href="#lighting"><span class="num">09</span>动态光影与昼夜</a>
+  <a href="#pipeline"><span class="num">10</span>统一渲染管线</a>
+  <a href="#systems"><span class="num">11</span>RPG 游戏系统</a>
+  <a href="#migration"><span class="num">12</span>现有项目升级</a>
+  <a href="#roadmap"><span class="num">13</span>开发阶段与验收</a>
+  <a href="#structure"><span class="num">14</span>工程目录</a>
+  <a href="#spec"><span class="num">15</span>参数与注意事项</a>
+</aside>
+
+<main>
+<section class="hero">
+  <div class="eyebrow">WANDERING SWORD · HD-2D STUDY</div>
+  <h1>《逸剑风云决》制作解析<br>与 Three.js HD-2D 复刻方案</h1>
+  <p>把原作制作思路、HD-2D 核心技术和 Three.js 实现路线合并为一份手册。先解释原作采用的制作方法，再逐项映射到可落地的 Web 技术方案，并给出 Pixel Village 3D 的升级路径。</p>
+  <div class="hero-meta">
+    <span>2D Sprite × 3D World</span><span>Three.js / WebGL</span><span>Blender + Aseprite</span><span>可扩展 RPG 架构</span>
+  </div>
+</section>
+
+<div class="stats">
+  <div class="stat"><strong>2D + 3D</strong><span>像素人物与立体世界混合</span></div>
+  <div class="stat"><strong>4 大模块</strong><span>角色 / 建筑 / 地形 / 光照</span></div>
+  <div class="stat"><strong>5 个阶段</strong><span>从垂直切片逐步扩展</span></div>
+  <div class="stat"><strong>WebGL</strong><span>第一阶段优先使用成熟管线</span></div>
+</div>
+
+
+<section id="original" class="section">
+  <div class="section-head"><div><div class="kicker">01 / ORIGINAL GAME PRODUCTION</div><h2>《逸剑风云决》原作是如何制作的？</h2><p class="lead">先理解原作的资产分工和引擎思路：它不是传统纯 2D 像素 RPG，也不是把 3D 模型整体像素化，而是将 2D 角色与 3D 场景结合。</p></div><span class="tag">原作技术路线</span></div>
+  <div class="inline-shot">
+      <a href="https://www.gematsu.com/wp-content/uploads/2023/08/Wandering-Sword-Dated_08-25-23.jpg?w=640" target="_blank" rel="noopener"><img loading="lazy" decoding="async" src="https://www.gematsu.com/wp-content/uploads/2023/08/Wandering-Sword-Dated_08-25-23.jpg?w=640" alt="逸剑风云决古镇集市实机画面"></a>
+      <div><b>实机参考｜古镇街道与场景纵深</b><p>观察石板路、木构建筑、摊位、植被与像素 NPC 如何共处在同一个 3D 场景中。下文建筑和场景资产方案以这类画面作为视觉参照。</p><small>实机截图 · <a href="https://www.gematsu.com/2023/08/wandering-sword-launches-september-15" target="_blank" rel="noopener">Gematsu</a></small></div>
+    </div>
+    <div class="callout"><b>核心概念：</b>原作采用 HD-2D 混合表现思路。人物以 2D 像素角色为主，世界环境以 3D 场景为主，再通过镜头、光照、阴影和特效统一画面。</div>
+    <div class="grid2" style="margin-top:16px">
+      <div>
+        <h3>原作主要制作分工</h3>
+        <table><tbody>
+          <tr><th>组成</th><th>制作思路</th></tr>
+          <tr><td>人物</td><td>2D 像素序列帧；按动作和朝向组织动画。</td></tr>
+          <tr><td>地形</td><td>3D 高低地形与规则化地面拼接结合。</td></tr>
+          <tr><td>建筑</td><td>3D 建筑结构搭配像素风格材质。</td></tr>
+          <tr><td>植被</td><td>3D 树木、草丛与层级化显示，补充环境动态。</td></tr>
+          <tr><td>光照</td><td>实时光照、阴影、雾效、粒子和技能特效。</td></tr>
+          <tr><td>逻辑</td><td>角色移动、碰撞、交互、剧情、任务和战斗系统。</td></tr>
+        </tbody></table>
+      </div>
+      <div class="diagram-wrap">
+        <h3 style="font-size:14px">原作资产如何组合</h3>
+        <svg class="diagram" viewBox="0 0 500 320" role="img" aria-label="原作2D人物与3D世界混合结构">
+          <rect x="4" y="4" width="492" height="312" rx="14" fill="#f8f6ef"/>
+          <rect x="35" y="22" width="430" height="58" rx="10" fill="#315d4b"/>
+          <text x="250" y="47" text-anchor="middle" fill="#fff" font-size="17" font-weight="700">3D 世界环境</text>
+          <text x="250" y="65" text-anchor="middle" fill="#dce8dc" font-size="11">地形 · 建筑 · 树木 · 道具</text>
+          <path d="M250 80 V105" stroke="#a18b67" stroke-width="2"/><path d="M244 99 L250 107 L256 99" fill="none" stroke="#a18b67" stroke-width="2"/>
+          <rect x="35" y="110" width="430" height="58" rx="10" fill="#486d83"/>
+          <text x="250" y="135" text-anchor="middle" fill="#fff" font-size="17" font-weight="700">2D 像素角色</text>
+          <text x="250" y="153" text-anchor="middle" fill="#e1edf3" font-size="11">主角 · NPC · 动作帧 · 朝向</text>
+          <path d="M250 168 V193" stroke="#a18b67" stroke-width="2"/><path d="M244 187 L250 195 L256 187" fill="none" stroke="#a18b67" stroke-width="2"/>
+          <rect x="35" y="198" width="430" height="58" rx="10" fill="#9a713b"/>
+          <text x="250" y="223" text-anchor="middle" fill="#fff" font-size="17" font-weight="700">引擎与表现系统</text>
+          <text x="250" y="241" text-anchor="middle" fill="#f5e9d7" font-size="11">碰撞 / 寻路 / 光照 / 阴影 / 特效 / 镜头</text>
+          <rect x="90" y="274" width="320" height="25" rx="8" fill="#e7e4d9" stroke="#d5d0c3"/>
+          <text x="250" y="291" text-anchor="middle" fill="#34473c" font-size="12" font-weight="700">统一成 HD-2D 游戏画面</text>
+        </svg>
+      </div>
+    </div>
+    <h3 style="margin-top:20px">原作开发中值得借鉴的技术点</h3>
+    <div class="grid3">
+      <div class="stat"><strong style="font-size:16px">自定义地形</strong><span>规则化地面块与 3D 高度、边缘造型结合，避免纯平面地图。</span></div>
+      <div class="stat"><strong style="font-size:16px">2D / 3D 分离</strong><span>角色美术与角色物理逻辑分离，方便更换动作资源。</span></div>
+      <div class="stat"><strong style="font-size:16px">场景演出</strong><span>环境光、阴影、雾效与战斗特效共同建立空间感。</span></div>
+    </div>
+    <h3 style="margin-top:20px">原作技术栈与本文复刻技术栈要区分</h3>
+    <table><tbody>
+      <tr><th>层面</th><th>原作讨论中的技术路线</th><th>本项目复刻路线</th></tr>
+      <tr><td>游戏引擎</td><td>Unreal Engine 4（UE4）</td><td>Three.js + WebGL</td></tr>
+      <tr><td>2D 人物</td><td>UE4 Paper2D / Sprite 序列帧思路</td><td>THREE.Sprite + Texture UV 动画</td></tr>
+      <tr><td>3D 资产</td><td>3D 模型、像素风格材质</td><td>Blender → GLB → Three.js</td></tr>
+      <tr><td>地形</td><td>定制地形拼接工具与 3D 地形</td><td>JSON Tilemap + Autotile + BufferGeometry</td></tr>
+      <tr><td>特效</td><td>引擎粒子、灯光和后期</td><td>Shader / Sprite 粒子 / EffectComposer</td></tr>
+      <tr><td>逻辑</td><td>蓝图与游戏系统</td><td>JavaScript 模块 + JSON 数据驱动</td></tr>
+    </tbody></table>
+    <p class="note" style="margin-top:10px">说明：UE4、Paper2D 和自定义地形工具是前文讨论的原作技术路线概括；表格右侧是面向浏览器复刻的替代实现，不代表原作内部代码结构。具体项目版本、插件实现和制作细节仍应以开发团队公开资料为准。</p>
+  </div>
+  <div class="card">
+    <h3>原作规模与制作方法的关系</h3>
+    <p class="small">原作不仅需要渲染场景，还需要大量角色、武学、NPC、剧情、任务、战斗与存档内容。美术资产管线和数据驱动的游戏系统必须并行建设，不能只完成一个漂亮场景就视为完整游戏。</p>
+    <div class="flow">
+      <div class="step"><b>概念与原型</b><span>视觉方向 / 核心玩法</span></div><div class="arrow">→</div>
+      <div class="step"><b>资产管线</b><span>人物 / 建筑 / 地形</span></div><div class="arrow">→</div>
+      <div class="step"><b>核心系统</b><span>移动 / 战斗 / 交互</span></div><div class="arrow">→</div>
+      <div class="step"><b>内容生产</b><span>剧情 / NPC / 地图</span></div><div class="arrow">→</div>
+      <div class="step"><b>整合打磨</b><span>光影 / 性能 / 测试</span></div>
+    </div>
+  </div>
+</section>
+
+
+<section id="game-gallery" class="section">
+  <div class="section-head"><div><div class="kicker">02 / REAL GAMEPLAY REFERENCES</div><h2>《逸剑风云决》真实游戏画面</h2><p class="lead">以下全部为游戏实机截图或官方商店展示截图，不是 AI 生成图，也不是本手册绘制的示意图。点击图片可打开原图。</p></div><span class="tag">实机画面图库</span></div>
+  <div class="shot-grid">
+    <figure class="shot-card">
+      <a class="image-link" href="https://www.gematsu.com/wp-content/uploads/2023/08/Wandering-Sword-Dated_08-25-23.jpg?w=640" target="_blank" rel="noopener"><img loading="lazy" decoding="async" src="https://www.gematsu.com/wp-content/uploads/2023/08/Wandering-Sword-Dated_08-25-23.jpg?w=640" alt="逸剑风云决古镇集市实机截图"></a>
+      <figcaption class="shot-caption"><b>古镇集市与建筑</b><span>3D 建筑、石板路、摊位、像素 NPC</span><a href="https://www.gematsu.com/2023/08/wandering-sword-launches-september-15" target="_blank" rel="noopener">来源：Gematsu 游戏截图</a></figcaption>
+    </figure>
+    <figure class="shot-card">
+      <a class="image-link" href="https://image.qieyou.com/editor/687eefb10f072.jpeg" target="_blank" rel="noopener"><img loading="lazy" decoding="async" src="https://image.qieyou.com/editor/687eefb10f072.jpeg" alt="逸剑风云决古代村镇街道实机截图"></a>
+      <figcaption class="shot-caption"><b>村镇街道与 NPC</b><span>建筑轮廓、植被、人物比例与道路铺装</span><a href="https://www.qieyou.com/content/128742" target="_blank" rel="noopener">来源：切游网游戏截图</a></figcaption>
+    </figure>
+    <figure class="shot-card">
+      <a class="image-link" href="https://cdn.akamai.steamstatic.com/steam/apps/1876890/ss_1d3a35ece8534fe4e8d8fb62a5e4235d285387a5.1920x1080.jpg?t=1676253896" target="_blank" rel="noopener"><img loading="lazy" decoding="async" src="https://cdn.akamai.steamstatic.com/steam/apps/1876890/ss_1d3a35ece8534fe4e8d8fb62a5e4235d285387a5.1920x1080.jpg?t=1676253896" alt="逸剑风云决森林回合制战斗实机截图"></a>
+      <figcaption class="shot-caption"><b>森林回合制战斗</b><span>像素角色、3D 林地、战斗格子和 UI</span><a href="https://store.steampowered.com/app/1876890/" target="_blank" rel="noopener">来源：Steam 官方商店截图</a></figcaption>
+    </figure>
+    <figure class="shot-card">
+      <a class="image-link" href="https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1876890/ss_09275e36dc30a1c04de9fe3f01ac08aabb5eafe1.1920x1080.jpg?t=1774667199" target="_blank" rel="noopener"><img loading="lazy" decoding="async" src="https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1876890/ss_09275e36dc30a1c04de9fe3f01ac08aabb5eafe1.1920x1080.jpg?t=1774667199" alt="逸剑风云决雨夜战斗实机截图"></a>
+      <figcaption class="shot-caption"><b>雨夜剑招与战斗光效</b><span>雨效、场景灯光、技能演出与地面网格</span><a href="https://store.steampowered.com/app/1876890/" target="_blank" rel="noopener">来源：Steam 官方商店截图</a></figcaption>
+    </figure>
+    <figure class="shot-card">
+      <a class="image-link" href="https://cdn.cloudflare.steamstatic.com/steam/apps/1876890/ss_0bf9a93af420a5f3e7fff77e89b907ccfa8c43bc.jpg" target="_blank" rel="noopener"><img loading="lazy" decoding="async" src="https://cdn.cloudflare.steamstatic.com/steam/apps/1876890/ss_0bf9a93af420a5f3e7fff77e89b907ccfa8c43bc.jpg" alt="逸剑风云决湖边钓鱼实机截图"></a>
+      <figcaption class="shot-caption"><b>湖畔探索与钓鱼</b><span>水面、岸边岩石、植被和远景景深</span><a href="https://steamdb.info/app/1876890/screenshots/" target="_blank" rel="noopener">来源：SteamDB 游戏截图</a></figcaption>
+    </figure>
+    <figure class="shot-card">
+      <a class="image-link" href="https://img1.dancihu.com/2023-09-28/b2d654ac-6c56-6a4d-68c0-9ce3270cf4f4.jpg" target="_blank" rel="noopener"><img loading="lazy" decoding="async" src="https://img1.dancihu.com/2023-09-28/b2d654ac-6c56-6a4d-68c0-9ce3270cf4f4.jpg" alt="逸剑风云决世界地图实机截图"></a>
+      <figcaption class="shot-caption"><b>世界地图与区域布局</b><span>山脉、河流、道路、村镇和地图标记</span><a href="https://www.dancihu.com/article/14789.html" target="_blank" rel="noopener">来源：单词乎游戏截图</a></figcaption>
+    </figure>
+    <figure class="shot-card">
+      <a class="image-link" href="https://image.qieyou.com/editor/687aa9c0a9f59.jpeg" target="_blank" rel="noopener"><img loading="lazy" decoding="async" src="https://image.qieyou.com/editor/687aa9c0a9f59.jpeg" alt="逸剑风云决森林人物剧情对话实机截图"></a>
+      <figcaption class="shot-caption"><b>人物立绘与场景对话</b><span>角色头像、对话框与场景内像素人物并置</span><a href="https://www.qieyou.com/content/128440" target="_blank" rel="noopener">来源：切游网游戏截图</a></figcaption>
+    </figure>
+    <figure class="shot-card">
+      <a class="image-link" href="https://media.9game.cn/gamebase/ieu-gdc-pre-process/images/20250722/8/24/8ef4f13e874fb7994442f042b15d620e.jpg" target="_blank" rel="noopener"><img loading="lazy" decoding="async" src="https://media.9game.cn/gamebase/ieu-gdc-pre-process/images/20250722/8/24/8ef4f13e874fb7994442f042b15d620e.jpg" alt="逸剑风云决古镇灯会夜景实机截图"></a>
+      <figcaption class="shot-caption"><b>古镇夜景与灯会</b><span>灯笼发光、夜间环境、道路与 NPC</span><a href="https://www.9game.cn/yijianfengyunjue/11242537.html" target="_blank" rel="noopener">来源：九游游戏截图</a></figcaption>
+    </figure>
+    <figure class="shot-card">
+      <a class="image-link" href="https://static.xsite.com.cn/zhunyou.net/images/2024/10/23/8b5ce3558893a3a71727d1faac0e4464.png" target="_blank" rel="noopener"><img loading="lazy" decoding="async" src="https://static.xsite.com.cn/zhunyou.net/images/2024/10/23/8b5ce3558893a3a71727d1faac0e4464.png" alt="逸剑风云决城镇人物对话实机截图"></a>
+      <figcaption class="shot-caption"><b>城镇 NPC 剧情演出</b><span>2D 角色、场景空间和大头像对话 UI</span><a href="https://www.zhunyou.net/gonglue/3A9X8bEJjd.html" target="_blank" rel="noopener">来源：准游游戏截图</a></figcaption>
+    </figure>
+  </div>
+  <p class="gallery-note">图片说明：截图属于《逸剑风云决》及相应来源权利人。本页用于技术研究和视觉参考，保留来源链接。图片由外部站点加载，首次打开 HTML 时需要联网。</p>
+</section>
+
+<section id="comparison" class="section">
+  <div class="section-head"><div><div class="kicker">03 / ORIGINAL VS RECREATION</div><h2>原作做法与 Three.js 复刻方案：一一对应</h2><p class="lead">不是照搬 UE4 的工具，而是保留相同的视觉分工和制作原则，用 Web 技术重新实现。</p></div></div>
+  <div class="card">
+    <table><thead><tr><th>想实现的效果</th><th>原作侧思路</th><th>Three.js 侧实现</th><th>优先级</th></tr></thead><tbody>
+      <tr><td>像素人物在立体世界行走</td><td>2D Sprite + 3D 世界坐标/碰撞</td><td>SpriteAnimator + Character Root + 碰撞体</td><td><span class="tag">P0</span></td></tr>
+      <tr><td>古代建筑有立体结构</td><td>3D 建模 + 像素风材质</td><td>Blender GLB + Pixel Texture Atlas</td><td><span class="tag">P0</span></td></tr>
+      <tr><td>草地、泥地、石路自然过渡</td><td>定制地形块 / 3D 地形边缘</td><td>47 Tile Autotile + BufferGeometry</td><td><span class="tag">P0</span></td></tr>
+      <tr><td>昼夜与灯笼氛围</td><td>动态光源、环境照明</td><td>DirectionalLight + HemisphereLight + PointLight</td><td><span class="tag gold">P1</span></td></tr>
+      <tr><td>剑气、火焰和技能表现</td><td>粒子与技能演出</td><td>Sprite 粒子 + Shader + Bloom</td><td><span class="tag gold">P1</span></td></tr>
+      <tr><td>大地图和大量植被</td><td>地形分块、资源层级管理</td><td>Chunk + InstancedMesh + LOD</td><td><span class="tag blue">P2</span></td></tr>
+      <tr><td>完整武侠 RPG</td><td>任务、剧情、战斗、角色成长</td><td>模块化 JS + JSON 数据驱动</td><td><span class="tag blue">P2</span></td></tr>
+    </tbody></table>
+    <div class="callout gold" style="margin-top:14px"><b>复刻原则：</b>复刻的是“2D 人物 + 3D 环境 + 统一像素美术 + 动态光照”的制作方法，不是追求 Three.js 与 UE4 的底层实现完全相同。先做视觉垂直切片，再扩展游戏内容。</div>
+  </div>
+</section>
+
+<section id="overview" class="section">
+  <div class="section-head"><div><div class="kicker">04 / CORE IDEA</div><h2>整体制作思路</h2><p class="lead">它不是把 3D 场景简单套一层像素滤镜，而是从角色、模型、贴图、地形、光照到镜头统一设计的 HD-2D 视觉体系。</p></div><span class="tag">核心结论</span></div>
+  <div class="card">
+    <div class="grid2">
+      <div>
+        <h3>画面由四个独立系统组成</h3>
+        <div class="checklist">
+          <div class="check"><div><b>2D 像素角色</b><br><span class="small">Sprite Sheet、动作帧、方向切换、脚底定位。</span></div></div>
+          <div class="check"><div><b>3D 环境资产</b><br><span class="small">建筑、山石、树木、道具；低模结构配像素贴图。</span></div></div>
+          <div class="check"><div><b>3D 地形系统</b><br><span class="small">Tilemap、自动拼接、高低差、河流与悬崖。</span></div></div>
+          <div class="check"><div><b>动态渲染系统</b><br><span class="small">太阳、环境光、灯笼、阴影、雾效和后期。</span></div></div>
+        </div>
+      </div>
+      <div class="diagram-wrap">
+        <svg class="diagram" viewBox="0 0 520 330" role="img" aria-label="HD-2D四层合成结构图">
+          <rect x="8" y="8" width="504" height="314" rx="16" fill="#f7f4eb"/>
+          <rect x="32" y="28" width="456" height="58" rx="10" fill="#315d4b"/>
+          <text x="260" y="53" text-anchor="middle" font-size="17" font-weight="700" fill="#fff">3D 场景层</text><text x="260" y="72" text-anchor="middle" font-size="10" fill="#dce8dc">地形 · 建筑 · 植被 · 道具</text>
+          <path d="M260 88 V104" stroke="#b68a4b" stroke-width="2"/><path d="M254 99 L260 106 L266 99" fill="none" stroke="#b68a4b" stroke-width="2"/>
+          <rect x="32" y="110" width="456" height="58" rx="10" fill="#486d83"/>
+          <text x="260" y="135" text-anchor="middle" font-size="17" font-weight="700" fill="#fff">2D 像素人物层</text><text x="260" y="154" text-anchor="middle" font-size="10" fill="#e2edf3">主角 · NPC · 动作帧 · 朝向</text>
+          <path d="M260 170 V186" stroke="#b68a4b" stroke-width="2"/><path d="M254 181 L260 188 L266 181" fill="none" stroke="#b68a4b" stroke-width="2"/>
+          <rect x="32" y="192" width="456" height="58" rx="10" fill="#9a713b"/>
+          <text x="260" y="217" text-anchor="middle" font-size="17" font-weight="700" fill="#fff">动态光照与特效层</text><text x="260" y="236" text-anchor="middle" font-size="10" fill="#f5e9d7">太阳 · 灯笼 · 阴影 · 雾 · 粒子</text>
+          <path d="M260 252 V268" stroke="#b68a4b" stroke-width="2"/><path d="M254 263 L260 270 L266 263" fill="none" stroke="#b68a4b" stroke-width="2"/>
+          <rect x="32" y="274" width="456" height="34" rx="9" fill="#e7e4d9" stroke="#d5d0c3"/>
+          <text x="260" y="296" text-anchor="middle" font-size="13" font-weight="700" fill="#34473c">统一镜头与渲染输出 → HD-2D</text>
+        </svg>
+        <div class="diagram-caption">概念结构图：各模块独立制作，最后由统一摄像机与渲染管线合成。</div>
+      </div>
+    </div>
+    <div class="callout gold" style="margin-top:16px"><b>边界说明：</b>这里整理的是前文讨论的游戏视觉路线与 Three.js 复刻方案，不是《逸剑风云决》的官方源码或完整内部资产规格。文中像素尺寸、分辨率等均为本项目建议值。</div>
+  </div>
+</section>
+
+<section id="architecture" class="section">
+  <div class="section-head"><div><div class="kicker">05 / RENDER ARCHITECTURE</div><h2>HD-2D 渲染架构</h2><p class="lead">场景管理负责组织对象；角色、建筑、地形和光照分别渲染；最后通过摄像机与后期处理统一输出。</p></div></div>
+  <div class="card">
+    <div class="diagram-wrap">
+      <svg class="diagram" viewBox="0 0 900 470" role="img" aria-label="HD-2D渲染系统架构">
+        <rect x="15" y="15" width="870" height="440" rx="18" fill="#f8f6ef"/>
+        <rect x="270" y="35" width="360" height="58" rx="12" fill="#315d4b"/>
+        <text x="450" y="60" text-anchor="middle" fill="#fff" font-size="18" font-weight="700">Scene Manager · 场景管理</text>
+        <text x="450" y="79" text-anchor="middle" fill="#dce8dc" font-size="11">地图 / 建筑 / 人物 / NPC / 交互对象</text>
+        <path d="M450 93 V125 M110 125 H790 M110 125 V151 M337 125 V151 M563 125 V151 M790 125 V151" fill="none" stroke="#9a8d75" stroke-width="2"/>
+        <g>
+          <rect x="28" y="151" width="164" height="100" rx="12" fill="#e7eff3" stroke="#b9cbd5"/>
+          <text x="110" y="180" text-anchor="middle" fill="#355c72" font-size="16" font-weight="700">Sprite Renderer</text><text x="110" y="201" text-anchor="middle" fill="#597587" font-size="11">人物 / 帧动画</text><text x="110" y="220" text-anchor="middle" fill="#597587" font-size="11">方向 / 状态</text>
+          <rect x="255" y="151" width="164" height="100" rx="12" fill="#e9f0e8" stroke="#c0d1c1"/>
+          <text x="337" y="180" text-anchor="middle" fill="#315d4b" font-size="16" font-weight="700">3D Asset</text><text x="337" y="201" text-anchor="middle" fill="#5a7563" font-size="11">建筑 / 植被</text><text x="337" y="220" text-anchor="middle" fill="#5a7563" font-size="11">GLB / 像素贴图</text>
+          <rect x="481" y="151" width="164" height="100" rx="12" fill="#f6eddd" stroke="#dfcba8"/>
+          <text x="563" y="180" text-anchor="middle" fill="#8b5a20" font-size="16" font-weight="700">Terrain</text><text x="563" y="201" text-anchor="middle" fill="#987342" font-size="11">Tilemap / Autotile</text><text x="563" y="220" text-anchor="middle" fill="#987342" font-size="11">高度 / Chunk</text>
+          <rect x="708" y="151" width="164" height="100" rx="12" fill="#f5e9e6" stroke="#e1c2b9"/>
+          <text x="790" y="180" text-anchor="middle" fill="#9a5142" font-size="16" font-weight="700">Lighting</text><text x="790" y="201" text-anchor="middle" fill="#a56d60" font-size="11">太阳 / 灯笼</text><text x="790" y="220" text-anchor="middle" fill="#a56d60" font-size="11">阴影 / 雾 / 天气</text>
+        </g>
+        <path d="M110 251 V282 M337 251 V282 M563 251 V282 M790 251 V282 M110 282 H790 M450 282 V309" fill="none" stroke="#9a8d75" stroke-width="2"/>
+        <rect x="205" y="309" width="490" height="62" rx="12" fill="#486d83"/>
+        <text x="450" y="336" text-anchor="middle" fill="#fff" font-size="17" font-weight="700">Camera + Render Pipeline</text>
+        <text x="450" y="356" text-anchor="middle" fill="#e1edf3" font-size="11">等距相机 / 深度排序 / 后期 / 像素化控制</text>
+        <path d="M450 371 V396" stroke="#9a8d75" stroke-width="2"/>
+        <rect x="290" y="398" width="320" height="38" rx="10" fill="#e4e1d6" stroke="#d0cbbd"/>
+        <text x="450" y="422" text-anchor="middle" fill="#34473c" font-size="14" font-weight="700">Three.js / WebGL 最终画面</text>
+      </svg>
+    </div>
+    <div class="grid4" style="margin-top:14px">
+      <div><span class="tag blue">角色</span><p class="small">Sprite Sheet、动画状态机、脚底定位。</p></div>
+      <div><span class="tag">资产</span><p class="small">Blender 建模、GLB、UV、像素贴图。</p></div>
+      <div><span class="tag gold">地形</span><p class="small">JSON 地图、自动拼接、分块合批。</p></div>
+      <div><span class="tag red">光照</span><p class="small">环境光、太阳、灯笼、雾与昼夜。</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="sprite" class="section">
+  <div class="section-head"><div><div class="kicker">06 / CHARACTER SPRITES</div><h2>人物 Sprite Sheet：2D 角色进入 3D 世界</h2><p class="lead">人物外观使用透明 PNG 序列帧，人物移动、碰撞和寻路仍由 3D 世界中的 Character Root 管理。</p></div><span class="tag">关键升级项</span></div>
+  <div class="inline-shot">
+      <a href="https://image.qieyou.com/editor/687aa9c0a9f59.jpeg" target="_blank" rel="noopener"><img loading="lazy" decoding="async" src="https://image.qieyou.com/editor/687aa9c0a9f59.jpeg" alt="逸剑风云决宇文逸森林对话实机截图"></a>
+      <div><b>实机参考｜场景内像素人物与对话头像</b><p>这张截图能看到场景内的小比例像素角色与较大尺寸的剧情头像并存。它可帮助理解角色 Sprite 的画面比例，但不是可直接拆用的原始 Sprite Sheet。</p><small>实机截图 · <a href="https://www.qieyou.com/content/128440" target="_blank" rel="noopener">切游网</a></small></div>
+    </div>
+  <div class="card">
+    <div class="grid2">
+      <div>
+        <h3>建议的素材规格</h3>
+        <table><tbody>
+          <tr><th>项目</th><th>建议</th></tr>
+          <tr><td>方向</td><td>8 方向（上下左右 + 四个斜向）</td></tr>
+          <tr><td>动作</td><td>Idle / Walk / Run / Attack / Skill / Hit / Death</td></tr>
+          <tr><td>单帧尺寸</td><td>48 × 64 px 起步</td></tr>
+          <tr><td>背景</td><td>透明 PNG</td></tr>
+          <tr><td>图集布局</td><td>列 = 动作帧；行 = 方向</td></tr>
+          <tr><td>播放速度</td><td>行走约 8–10 FPS 起步</td></tr>
+        </tbody></table>
+        <div class="callout" style="margin-top:12px">素材规格是制作建议，不是原作已确认的 Sprite 尺寸。先做一名主角的 Idle、Walk、Attack，再扩展 NPC。</div>
+      </div>
+      <div class="diagram-wrap">
+        <h3 style="font-size:14px">Sprite Sheet 结构示意</h3>
+        <svg class="diagram" viewBox="0 0 470 300" role="img" aria-label="八方向四帧人物Sprite图集示意">
+          <rect x="1" y="1" width="468" height="298" rx="12" fill="#f6f3ea"/>
+          <text x="18" y="22" font-size="10" fill="#68746c">方向 ↓ / 动作帧 →</text>
+          <g id="sprite-grid"></g>
+          <text x="18" y="286" font-size="10" fill="#68746c">技术示意：每格代表一帧透明角色图；并非原作素材。</text>
+        </svg>
+        <div class="diagram-caption">这是 Sprite Sheet 的技术布局示意，不是《逸剑风云决》原始拆包资源；原作公开渠道展示的是游戏内角色截图，并未提供可直接使用的原始角色图集。</div>
+      </div>
+    </div>
+    <h3 style="margin-top:20px">人物对象拆分</h3>
+    <div class="diagram-wrap">
+      <svg class="diagram" viewBox="0 0 760 205" role="img" aria-label="人物根节点组成图">
+        <rect x="5" y="5" width="750" height="195" rx="14" fill="#f8f6ef"/>
+        <rect x="260" y="18" width="240" height="35" rx="9" fill="#315d4b"/><text x="380" y="41" text-anchor="middle" fill="#fff" font-size="14" font-weight="700">Character Root · 世界坐标</text>
+        <path d="M380 53 V77 M130 77 H630 M130 77 V96 M380 77 V96 M630 77 V96" fill="none" stroke="#9a8d75" stroke-width="2"/>
+        <rect x="35" y="96" width="190" height="70" rx="10" fill="#e7eff3" stroke="#b9cbd5"/>
+        <text x="130" y="122" text-anchor="middle" fill="#355c72" font-size="14" font-weight="700">Sprite Animation</text><text x="130" y="144" text-anchor="middle" fill="#597587" font-size="11">外观 / 动作帧 / 朝向</text>
+        <rect x="285" y="96" width="190" height="70" rx="10" fill="#e9f0e8" stroke="#c0d1c1"/>
+        <text x="380" y="122" text-anchor="middle" fill="#315d4b" font-size="14" font-weight="700">Collision Body</text><text x="380" y="144" text-anchor="middle" fill="#5a7563" font-size="11">碰撞 / 寻路 / 物理位置</text>
+        <rect x="535" y="96" width="190" height="70" rx="10" fill="#f6eddd" stroke="#dfcba8"/>
+        <text x="630" y="122" text-anchor="middle" fill="#8b5a20" font-size="14" font-weight="700">Contact Shadow</text><text x="630" y="144" text-anchor="middle" fill="#987342" font-size="11">脚底定位 / 接触阴影</text>
+      </svg>
+    </div>
+    <div class="callout gold" style="margin-top:12px"><b>实现注意：</b>Three.js 的 Sprite 默认面向摄像机。固定等距摄像机时，按移动方向切换图集行；如果将来允许旋转摄像机，需要把角色移动方向转换到摄像机相对方向。脚底用独立椭圆阴影通常比让 2D Sprite 投射真实阴影更稳定。</div>
+    <div class="code-head" style="margin-top:18px"><h3>Three.js UV 帧切换核心代码</h3><button class="copy" data-copy="sprite-code">复制代码</button></div>
+    <pre id="sprite-code"><code>const map = texture.clone();
+map.colorSpace = THREE.SRGBColorSpace;
+map.magFilter = THREE.NearestFilter;
+map.minFilter = THREE.NearestFilter;
+map.generateMipmaps = false;
+map.repeat.set(1 / columns, 1 / rows);
+
+function setFrame(column, row) {
+  map.offset.set(
+    column / columns,
+    1 - (row + 1) / rows
+  );
+}</code></pre>
+    <p class="note">每个角色应有独立的 Texture UV 状态；不要让所有角色共用同一个可变 offset 的贴图对象。</p>
+  </div>
+</section>
+
+<section id="building" class="section">
+  <div class="section-head"><div><div class="kicker">07 / 3D PIXEL BUILDINGS</div><h2>3D 建筑 + 像素贴图</h2><p class="lead">几何轮廓由 3D 模型负责，木纹、瓦片、墙面、门窗细节由低分辨率像素贴图表达。</p></div></div>
+  <div class="inline-shot">
+      <a href="https://image.qieyou.com/editor/687eefb10f072.jpeg" target="_blank" rel="noopener"><img loading="lazy" decoding="async" src="https://image.qieyou.com/editor/687eefb10f072.jpeg" alt="逸剑风云决古代村镇街道建筑实机截图"></a>
+      <div><b>实机参考｜建筑体块、屋顶与街道材质</b><p>重点观察屋顶瓦片、墙体轮廓、门窗、石板路和树木的材质区分。复刻时应先保证建筑体块与明暗层次，再统一贴图像素密度。</p><small>实机截图 · <a href="https://www.qieyou.com/content/128742" target="_blank" rel="noopener">切游网</a></small></div>
+    </div>
+  <div class="card">
+    <div class="diagram-wrap">
+      <svg class="diagram" viewBox="0 0 860 205" role="img" aria-label="建筑资产生产流程">
+        <rect x="5" y="5" width="850" height="195" rx="14" fill="#f8f6ef"/>
+        <g font-family="sans-serif">
+          <rect x="25" y="45" width="170" height="105" rx="12" fill="#e9f0e8" stroke="#c0d1c1"/>
+          <text x="110" y="75" text-anchor="middle" font-size="15" fill="#315d4b" font-weight="700">Blender 建模</text><text x="110" y="98" text-anchor="middle" font-size="11" fill="#5a7563">屋顶 / 墙体 / 门窗</text><text x="110" y="117" text-anchor="middle" font-size="11" fill="#5a7563">低模结构</text>
+          <path d="M195 98 H225" stroke="#a18b67" stroke-width="2"/><path d="M218 92 L226 98 L218 104" fill="none" stroke="#a18b67" stroke-width="2"/>
+          <rect x="230" y="45" width="170" height="105" rx="12" fill="#f6eddd" stroke="#dfcba8"/>
+          <text x="315" y="75" text-anchor="middle" font-size="15" fill="#8b5a20" font-weight="700">Aseprite 绘图</text><text x="315" y="98" text-anchor="middle" font-size="11" fill="#987342">屋瓦 / 木纹 / 墙面</text><text x="315" y="117" text-anchor="middle" font-size="11" fill="#987342">像素 Texture Atlas</text>
+          <path d="M400 98 H430" stroke="#a18b67" stroke-width="2"/><path d="M423 92 L431 98 L423 104" fill="none" stroke="#a18b67" stroke-width="2"/>
+          <rect x="435" y="45" width="170" height="105" rx="12" fill="#e7eff3" stroke="#b9cbd5"/>
+          <text x="520" y="75" text-anchor="middle" font-size="15" fill="#355c72" font-weight="700">UV 映射</text><text x="520" y="98" text-anchor="middle" font-size="11" fill="#597587">贴图对齐像素网格</text><text x="520" y="117" text-anchor="middle" font-size="11" fill="#597587">统一像素密度</text>
+          <path d="M605 98 H635" stroke="#a18b67" stroke-width="2"/><path d="M628 92 L636 98 L628 104" fill="none" stroke="#a18b67" stroke-width="2"/>
+          <rect x="640" y="45" width="195" height="105" rx="12" fill="#315d4b"/>
+          <text x="737" y="75" text-anchor="middle" font-size="15" fill="#fff" font-weight="700">GLB 导入 Three.js</text><text x="737" y="98" text-anchor="middle" font-size="11" fill="#dce8dc">模型 / UV / 材质</text><text x="737" y="117" text-anchor="middle" font-size="11" fill="#dce8dc">碰撞体 / 阴影</text>
+        </g>
+        <text x="430" y="178" text-anchor="middle" font-size="11" fill="#68746c">资产生产流程：建模与贴图分离，最后在运行时组合</text>
+      </svg>
+    </div>
+    <div class="grid2" style="margin-top:16px">
+      <div>
+        <h3>第一版贴图尺寸建议</h3>
+        <table><tbody>
+          <tr><th>部位</th><th>建议尺寸</th></tr>
+          <tr><td>屋顶 / 墙面</td><td>128 × 128</td></tr>
+          <tr><td>木门</td><td>64 × 128</td></tr>
+          <tr><td>木柱</td><td>32 × 64</td></tr>
+          <tr><td>窗户 / 装饰</td><td>64 × 64 / 32 × 32</td></tr>
+        </tbody></table>
+      </div>
+      <div>
+        <h3>资产制作原则</h3>
+        <div class="checklist">
+          <div class="check">统一像素密度，UV 尽量对齐像素网格。</div>
+          <div class="check">主要轮廓交给几何体，细节交给贴图。</div>
+          <div class="check">避免过度复杂的高模细节与模糊贴图。</div>
+          <div class="check">树叶、栅栏等优先用 Alpha Test 裁切。</div>
+        </div>
+      </div>
+    </div>
+    <div class="code-head" style="margin-top:18px"><h3>GLB 加载与像素过滤示例</h3><button class="copy" data-copy="gltf-code">复制代码</button></div>
+    <pre id="gltf-code"><code>const loader = new GLTFLoader();
+const gltf = await loader.loadAsync('/assets/buildings/inn.glb');
+
+gltf.scene.traverse((obj) => {
+  if (!obj.isMesh) return;
+  obj.castShadow = true;
+  obj.receiveShadow = true;
+
+  const mats = Array.isArray(obj.material)
+    ? obj.material : [obj.material];
+
+  mats.forEach((mat) => {
+    if (mat.map) {
+      mat.map.magFilter = THREE.NearestFilter;
+      mat.map.minFilter = THREE.NearestFilter;
+      mat.map.colorSpace = THREE.SRGBColorSpace;
+    }
+    mat.roughness = 1;
+    mat.metalness = 0;
+  });
+});
+
+scene.add(gltf.scene);</code></pre>
+  </div>
+</section>
+
+<section id="terrain" class="section">
+  <div class="section-head"><div><div class="kicker">08 / TERRAIN & AUTOTILING</div><h2>地形拼接：从平面地面到立体 RPG 地图</h2><p class="lead">用 Tilemap 数据描述地面类型，用 Autotiling 自动处理边缘，再生成合并后的地形网格。</p></div></div>
+  <div class="inline-shot">
+      <a href="https://cdn.cloudflare.steamstatic.com/steam/apps/1876890/ss_0bf9a93af420a5f3e7fff77e89b907ccfa8c43bc.jpg" target="_blank" rel="noopener"><img loading="lazy" decoding="async" src="https://cdn.cloudflare.steamstatic.com/steam/apps/1876890/ss_0bf9a93af420a5f3e7fff77e89b907ccfa8c43bc.jpg" alt="逸剑风云决湖畔钓鱼与河岸地形实机截图"></a>
+      <div><b>实机参考｜水岸、岩石、植被与地形边界</b><p>观察水面与岸边的高差、石块边缘、草地过渡和远景层次。地形系统不能只铺平面 Tile，还要补充岸线、坡面、岩石侧壁和水体边缘。</p><small>实机截图 · <a href="https://steamdb.info/app/1876890/screenshots/" target="_blank" rel="noopener">SteamDB</a></small></div>
+    </div>
+  <div class="card">
+    <div class="grid2">
+      <div>
+        <h3>地形类型</h3>
+        <div class="grid3">
+          <div class="stat"><strong style="font-size:16px">草地</strong><span>Grass</span></div>
+          <div class="stat"><strong style="font-size:16px">泥地</strong><span>Dirt</span></div>
+          <div class="stat"><strong style="font-size:16px">石板</strong><span>Stone</span></div>
+          <div class="stat"><strong style="font-size:16px">沙地</strong><span>Sand</span></div>
+          <div class="stat"><strong style="font-size:16px">森林</strong><span>Forest</span></div>
+          <div class="stat"><strong style="font-size:16px">水域</strong><span>Water</span></div>
+        </div>
+        <div class="callout" style="margin-top:12px">47 Tile Blob Autotiling 是一种常用的八邻域自动拼接方案，可处理中心、边缘、角落和内角组合。实际实现需按所选 Tile Atlas 的索引规则建立映射表。</div>
+      </div>
+      <div class="diagram-wrap">
+        <h3 style="font-size:14px">邻接判断示意</h3>
+        <svg class="diagram" viewBox="0 0 400 260" role="img" aria-label="九宫格地形自动拼接示意">
+          <rect x="1" y="1" width="398" height="258" rx="12" fill="#f8f6ef"/>
+          <g transform="translate(90 26)">
+            <rect x="0" y="0" width="70" height="60" fill="#91a77a" stroke="#fff" stroke-width="3"/><rect x="70" y="0" width="70" height="60" fill="#91a77a" stroke="#fff" stroke-width="3"/><rect x="140" y="0" width="70" height="60" fill="#c39a68" stroke="#fff" stroke-width="3"/>
+            <rect x="0" y="60" width="70" height="60" fill="#91a77a" stroke="#fff" stroke-width="3"/><rect x="70" y="60" width="70" height="60" fill="#91a77a" stroke="#fff" stroke-width="3"/><rect x="140" y="60" width="70" height="60" fill="#c39a68" stroke="#fff" stroke-width="3"/>
+            <rect x="0" y="120" width="70" height="60" fill="#91a77a" stroke="#fff" stroke-width="3"/><rect x="70" y="120" width="70" height="60" fill="#c39a68" stroke="#fff" stroke-width="3"/><rect x="140" y="120" width="70" height="60" fill="#c39a68" stroke="#fff" stroke-width="3"/>
+            <rect x="70" y="60" width="70" height="60" fill="none" stroke="#315d4b" stroke-width="4"/>
+          </g>
+          <text x="195" y="232" text-anchor="middle" font-size="11" fill="#68746c">中心格根据周围 8 个邻居决定边缘 / 角落贴图</text>
+        </svg>
+      </div>
+    </div>
+    <h3 style="margin-top:20px">地形生成管线</h3>
+    <div class="flow">
+      <div class="step"><b>JSON 地图</b><span>地面类型 / 高度</span></div><div class="arrow">→</div>
+      <div class="step"><b>邻接判断</b><span>4 邻域或 8 邻域</span></div><div class="arrow">→</div>
+      <div class="step"><b>Tile Atlas UV</b><span>选取对应边缘瓦片</span></div><div class="arrow">→</div>
+      <div class="step"><b>BufferGeometry</b><span>合并网格</span></div><div class="arrow">→</div>
+      <div class="step"><b>Chunk</b><span>分块加载与管理</span></div>
+    </div>
+    <div class="grid2" style="margin-top:16px">
+      <div><h3>地图数据示例</h3><pre><code>{
+  "tileSize": 1,
+  "width": 5,
+  "height": 4,
+  "ground": [
+    ["G","G","G","G","D"],
+    ["G","G","G","D","D"],
+    ["G","G","D","D","S"],
+    ["G","D","D","S","S"]
+  ],
+  "heightMap": [
+    [0,0,0,0,0],
+    [0,0,0,0,1],
+    [0,0,0,1,1],
+    [0,0,1,1,2]
+  ]
+}</code></pre></div>
+      <div><h3>性能与地形细节</h3>
+        <div class="checklist">
+          <div class="check">同一地形区块合并为 BufferGeometry，减少 Mesh 数量。</div>
+          <div class="check">重复石块、草丛、树木使用 InstancedMesh。</div>
+          <div class="check">地形边缘额外生成侧面、坡面、悬崖与台阶。</div>
+          <div class="check">水面独立材质，后续再加入流动 Shader。</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="lighting" class="section">
+  <div class="section-head"><div><div class="kicker">09 / LIGHTING & TIME</div><h2>动态光影与昼夜系统</h2><p class="lead">光影不只是装饰，它决定了像素人物与 3D 环境能否融合，以及场景是否有空间层次。</p></div></div>
+  <div class="inline-shot">
+      <a href="https://media.9game.cn/gamebase/ieu-gdc-pre-process/images/20250722/8/24/8ef4f13e874fb7994442f042b15d620e.jpg" target="_blank" rel="noopener"><img loading="lazy" decoding="async" src="https://media.9game.cn/gamebase/ieu-gdc-pre-process/images/20250722/8/24/8ef4f13e874fb7994442f042b15d620e.jpg" alt="逸剑风云决古镇灯会夜景实机截图"></a>
+      <div><b>实机参考｜灯笼照明与夜间环境氛围</b><p>观察暖色灯笼与冷色夜景之间的对比、局部照明范围和地面受光。Three.js 复刻时可用 Emissive、少量 PointLight 与 Bloom 组合。</p><small>实机截图 · <a href="https://www.9game.cn/yijianfengyunjue/11242537.html" target="_blank" rel="noopener">九游</a></small></div>
+    </div>
+  <div class="card">
+    <div class="grid2">
+      <div>
+        <h3>四类照明职责</h3>
+        <table><tbody>
+          <tr><th>光源</th><th>职责</th><th>阴影</th></tr>
+          <tr><td>HemisphereLight</td><td>天空与地面补光</td><td>否</td></tr>
+          <tr><td>DirectionalLight</td><td>太阳主光、场景投影</td><td>是，主要阴影源</td></tr>
+          <tr><td>PointLight</td><td>灯笼、火把、室内灯</td><td>通常关闭</td></tr>
+          <tr><td>Emissive Material</td><td>灯笼本体、火焰、剑气发光</td><td>不直接投影</td></tr>
+        </tbody></table>
+      </div>
+      <div class="diagram-wrap">
+        <svg class="diagram" viewBox="0 0 430 260" role="img" aria-label="场景光照层级示意">
+          <rect x="1" y="1" width="428" height="258" rx="12" fill="#f8f6ef"/>
+          <circle cx="90" cy="58" r="27" fill="#edc77e"/><g stroke="#edc77e" stroke-width="3"><path d="M90 15 V5 M90 111 V101 M47 58 H37 M143 58 H133 M60 28 L52 20 M128 96 L120 88 M120 28 L128 20 M52 96 L60 88"/></g>
+          <path d="M120 80 L205 145 L245 145" fill="none" stroke="#d6a75c" stroke-width="3" stroke-dasharray="5 5"/>
+          <rect x="215" y="30" width="180" height="48" rx="9" fill="#e9f0e8" stroke="#c0d1c1"/><text x="305" y="50" text-anchor="middle" fill="#315d4b" font-size="13" font-weight="700">环境补光</text><text x="305" y="66" text-anchor="middle" fill="#5a7563" font-size="10">HemisphereLight</text>
+          <rect x="215" y="91" width="180" height="48" rx="9" fill="#f6eddd" stroke="#dfcba8"/><text x="305" y="111" text-anchor="middle" fill="#8b5a20" font-size="13" font-weight="700">太阳主光</text><text x="305" y="127" text-anchor="middle" fill="#987342" font-size="10">DirectionalLight + Shadow</text>
+          <rect x="215" y="152" width="180" height="48" rx="9" fill="#e7eff3" stroke="#b9cbd5"/><text x="305" y="172" text-anchor="middle" fill="#355c72" font-size="13" font-weight="700">局部灯光</text><text x="305" y="188" text-anchor="middle" fill="#597587" font-size="10">PointLight · 灯笼 / 火把</text>
+          <rect x="35" y="174" width="145" height="48" rx="9" fill="#f5e9e6" stroke="#e1c2b9"/><text x="107" y="194" text-anchor="middle" fill="#9a5142" font-size="13" font-weight="700">自发光材质</text><text x="107" y="210" text-anchor="middle" fill="#a56d60" font-size="10">Emissive · 火焰 / 剑气</text>
+        </svg>
+      </div>
+    </div>
+    <div class="callout gold" style="margin-top:14px"><b>性能原则：</b>优先只让太阳主光投射实时阴影。灯笼和火把用 Emissive + 不投影的 PointLight + Glow Sprite 表现。PointLight 阴影计算成本较高，不要给每盏灯都开启。</div>
+    <h3 style="margin-top:20px">昼夜状态预览（交互演示）</h3>
+    <div class="slider-box">
+      <div class="slider-row"><div><b>拖动时间轴</b><div class="small">演示时间状态与灯笼开关逻辑</div></div><strong id="time-text">12:00</strong></div>
+      <input id="time-slider" type="range" min="0" max="24" step="0.25" value="12">
+      <div class="day-scene" id="day-scene"><div class="day-label" id="day-label">DAYLIGHT · 白天</div><div class="day-sun" id="day-sun"></div><div class="hill"></div><div class="hill two"></div><div class="house-mini"></div><div class="lantern" id="lantern"></div></div>
+      <div class="badge-row"><span class="tag" id="period-tag">白天</span><span class="tag gold" id="lantern-tag">灯笼关闭</span><span class="tag blue">示意控件，非实时 Three.js 场景</span></div>
+    </div>
+    <div class="code-head" style="margin-top:18px"><h3>光照参数起步示例</h3><button class="copy" data-copy="light-code">复制代码</button></div>
+    <pre id="light-code"><code>const ambient = new THREE.HemisphereLight(
+  0xddeaff, 0x80634a, 1.0
+);
+scene.add(ambient);
+
+const sun = new THREE.DirectionalLight(0xffdfad, 2.0);
+sun.position.set(-15, 24, -10);
+sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048);
+sun.shadow.camera.left = -22;
+sun.shadow.camera.right = 22;
+sun.shadow.camera.top = 22;
+sun.shadow.camera.bottom = -22;
+scene.add(sun);</code></pre>
+  </div>
+</section>
+
+<section id="pipeline" class="section">
+  <div class="section-head"><div><div class="kicker">10 / PIXEL RENDER PIPELINE</div><h2>统一渲染：让所有元素保持同一种像素密度</h2><p class="lead">画面拼凑感通常来自角色、建筑和地面像素尺度不一致。需要统一贴图过滤、内部渲染分辨率和 UI 分层。</p></div></div>
+  <div class="card">
+    <div class="diagram-wrap">
+      <svg class="diagram" viewBox="0 0 850 180" role="img" aria-label="像素渲染管线">
+        <rect x="5" y="5" width="840" height="170" rx="14" fill="#f8f6ef"/>
+        <g>
+          <rect x="25" y="42" width="145" height="88" rx="10" fill="#e9f0e8" stroke="#c0d1c1"/><text x="97" y="72" text-anchor="middle" fill="#315d4b" font-size="14" font-weight="700">3D 场景</text><text x="97" y="94" text-anchor="middle" fill="#5a7563" font-size="10">人物 / 建筑 / 地形</text>
+          <path d="M170 86 H198" stroke="#a18b67" stroke-width="2"/><path d="M191 80 L199 86 L191 92" fill="none" stroke="#a18b67" stroke-width="2"/>
+          <rect x="203" y="42" width="145" height="88" rx="10" fill="#e7eff3" stroke="#b9cbd5"/><text x="275" y="72" text-anchor="middle" fill="#355c72" font-size="14" font-weight="700">低分辨率渲染</text><text x="275" y="94" text-anchor="middle" fill="#597587" font-size="10">例如 640 × 360</text>
+          <path d="M348 86 H376" stroke="#a18b67" stroke-width="2"/><path d="M369 80 L377 86 L369 92" fill="none" stroke="#a18b67" stroke-width="2"/>
+          <rect x="381" y="42" width="145" height="88" rx="10" fill="#f6eddd" stroke="#dfcba8"/><text x="453" y="72" text-anchor="middle" fill="#8b5a20" font-size="14" font-weight="700">最近邻放大</text><text x="453" y="94" text-anchor="middle" fill="#987342" font-size="10">Nearest / Pixelated</text>
+          <path d="M526 86 H554" stroke="#a18b67" stroke-width="2"/><path d="M547 80 L555 86 L547 92" fill="none" stroke="#a18b67" stroke-width="2"/>
+          <rect x="559" y="42" width="125" height="88" rx="10" fill="#f5e9e6" stroke="#e1c2b9"/><text x="621" y="72" text-anchor="middle" fill="#9a5142" font-size="14" font-weight="700">高清 UI</text><text x="621" y="94" text-anchor="middle" fill="#a56d60" font-size="10">HTML / CSS</text>
+          <path d="M684 86 H712" stroke="#a18b67" stroke-width="2"/><path d="M705 80 L713 86 L705 92" fill="none" stroke="#a18b67" stroke-width="2"/>
+          <rect x="717" y="42" width="110" height="88" rx="10" fill="#315d4b"/><text x="772" y="76" text-anchor="middle" fill="#fff" font-size="14" font-weight="700">最终画面</text><text x="772" y="98" text-anchor="middle" fill="#dce8dc" font-size="10">HD-2D</text>
+        </g>
+      </svg>
+    </div>
+    <div class="grid2" style="margin-top:16px">
+      <div><h3>第一版统一参数</h3>
+        <table><tbody>
+          <tr><th>项目</th><th>起步建议</th></tr>
+          <tr><td>摄像机</td><td>OrthographicCamera</td></tr>
+          <tr><td>内部渲染</td><td>640 × 360</td></tr>
+          <tr><td>地面 Tile</td><td>1 × 1 世界单位</td></tr>
+          <tr><td>贴图像素密度</td><td>约 32 px / 世界单位</td></tr>
+          <tr><td>人物单帧</td><td>48 × 64 px</td></tr>
+          <tr><td>人物高度</td><td>约 2 世界单位</td></tr>
+        </tbody></table>
+      </div>
+      <div><h3>渲染与颜色注意事项</h3>
+        <div class="checklist">
+          <div class="check">关闭抗锯齿，避免像素边缘被平滑。</div>
+          <div class="check">颜色贴图使用 SRGBColorSpace。</div>
+          <div class="check">像素贴图优先 NearestFilter。</div>
+          <div class="check">游戏 UI 使用正常分辨率，不随 3D 画面像素化。</div>
+          <div class="check">景深与 Bloom 轻量使用，避免模糊像素边缘。</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="systems" class="section">
+  <div class="section-head"><div><div class="kicker">11 / RPG GAME SYSTEMS</div><h2>从视觉原型扩展为完整 RPG</h2><p class="lead">场景渲染只是底层。完整武侠 RPG 还需要由数据驱动的地图、角色、武学、战斗、剧情和存档系统。</p></div></div>
+  <div class="inline-shot">
+      <a href="https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1876890/ss_09275e36dc30a1c04de9fe3f01ac08aabb5eafe1.1920x1080.jpg?t=1774667199" target="_blank" rel="noopener"><img loading="lazy" decoding="async" src="https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1876890/ss_09275e36dc30a1c04de9fe3f01ac08aabb5eafe1.1920x1080.jpg?t=1774667199" alt="逸剑风云决雨夜战斗技能实机截图"></a>
+      <div><b>实机参考｜战斗 UI、技能演出与状态系统</b><p>这张战斗画面把角色状态、技能栏、行动格和技能特效集中呈现，可作为战斗 UI、技能系统与特效层拆分的参考。</p><small>实机截图 · <a href="https://store.steampowered.com/app/1876890/" target="_blank" rel="noopener">Steam 官方商店</a></small></div>
+    </div>
+  <div class="card">
+    <div class="grid3">
+      <div class="stat"><strong style="font-size:17px">世界地图</strong><span>地区 / 城镇 / 山洞 / 门派</span></div>
+      <div class="stat"><strong style="font-size:17px">角色成长</strong><span>属性 / 等级 / 装备 / 队友</span></div>
+      <div class="stat"><strong style="font-size:17px">武学系统</strong><span>招式 / 内功 / 武器 / 经脉</span></div>
+      <div class="stat"><strong style="font-size:17px">战斗系统</strong><span>回合制 / 行动 / 技能特效</span></div>
+      <div class="stat"><strong style="font-size:17px">NPC 系统</strong><span>对话 / 好感度 / 招募</span></div>
+      <div class="stat"><strong style="font-size:17px">剧情任务</strong><span>分支 / 条件 / 奖励 / 结局</span></div>
+    </div>
+    <div class="callout blue" style="margin-top:14px">建议所有角色、武学、任务、对话与地图配置放在 JSON 或独立数据表中。渲染层只读取数据，不把剧情条件写死在场景代码里。</div>
+  </div>
+</section>
+
+<section id="migration" class="section">
+  <div class="section-head"><div><div class="kicker">12 / EXISTING PROJECT</div><h2>现有 Pixel Village 3D：保留什么、升级什么</h2><p class="lead">不需要推倒重做。保留现有 Three.js 村落原型的交互基础，逐步替换视觉资产与地形生成方式。</p></div><span class="tag">迁移策略</span></div>
+  <div class="card">
+    <table><thead><tr><th>模块</th><th>现有原型基础</th><th>HD-2D 升级方向</th></tr></thead><tbody>
+      <tr><td>场景 / 摄像机</td><td>Three.js、正交等距视角、缩放</td><td><span class="tag">保留</span> 优化镜头与遮挡</td></tr>
+      <tr><td>人物</td><td>低多边形程序模型、轻量程序动画</td><td><span class="tag gold">替换</span> 2D Sprite Sheet + 动画状态机</td></tr>
+      <tr><td>建筑</td><td>程序化几何体和程序纹理</td><td><span class="tag gold">升级</span> Blender GLB + 像素 UV 贴图</td></tr>
+      <tr><td>地形</td><td>基础平面、泥土装饰块</td><td><span class="tag gold">升级</span> Tilemap + Autotile + 高度图</td></tr>
+      <tr><td>光照</td><td>环境光、方向光、阴影、雾</td><td><span class="tag">扩展</span> 昼夜、灯笼、天气、局部发光</td></tr>
+      <tr><td>交互</td><td>键盘移动、点击地面、NPC 对话、物件检查</td><td><span class="tag">保留</span> 增加 A* 寻路和任务系统</td></tr>
+      <tr><td>UI</td><td>对话框、信息面板、提示</td><td><span class="tag">扩展</span> 背包、角色、武学、任务 UI</td></tr>
+    </tbody></table>
+    <div class="callout" style="margin-top:14px"><b>升级顺序：</b>先把主角替换成 Sprite，再把一栋客栈替换为 GLB 建筑，然后改造一小块地形。三个模块跑通后再扩展整个村落。</div>
+  </div>
+</section>
+
+<section id="roadmap" class="section">
+  <div class="section-head"><div><div class="kicker">13 / DEVELOPMENT ROADMAP</div><h2>五阶段开发路线</h2><p class="lead">每个阶段都要有可见、可运行的验收结果，避免一开始就把范围扩大到完整 RPG。</p></div></div>
+  <div class="card">
+    <div class="phase"><div class="phase-num">01</div><div><h3>人物动画系统 <span class="tag">最高优先级</span></h3><p>先验证 2D 人物与现有 3D 世界是否自然融合。</p><ul><li>8 方向 Sprite；Idle / Walk / Attack。</li><li>脚底定位、接触阴影、动画状态切换。</li><li>保留移动、碰撞、NPC 交互。</li></ul></div></div>
+    <div class="phase"><div class="phase-num">02</div><div><h3>建筑资产系统</h3><p>建立可重复使用的中国古代建筑资产流程。</p><ul><li>Blender 制作客栈、民居、商铺。</li><li>像素贴图、UV 图集、GLB 导入。</li><li>建筑碰撞体与阴影。</li></ul></div></div>
+    <div class="phase"><div class="phase-num">03</div><div><h3>地形系统</h3><p>从固定平面升级为数据驱动的地图。</p><ul><li>草地、泥地、石板、水域。</li><li>47 Tile 自动拼接、高低地形。</li><li>Chunk、BufferGeometry、InstancedMesh。</li></ul></div></div>
+    <div class="phase"><div class="phase-num">04</div><div><h3>动态环境系统</h3><p>让同一张地图呈现不同时间与天气的氛围。</p><ul><li>昼夜循环、灯笼、火把。</li><li>动态阴影、雾气、天气。</li><li>剑气、火焰与粒子特效。</li></ul></div></div>
+    <div class="phase"><div class="phase-num">05</div><div><h3>统一渲染与性能优化</h3><p>把所有模块整合成稳定、风格统一的游戏画面。</p><ul><li>像素密度统一、摄像机与遮挡优化。</li><li>后期处理、UI 分层、资源加载。</li><li>性能测试后扩展地图和 RPG 系统。</li></ul></div></div>
+  </div>
+</section>
+
+<section id="structure" class="section">
+  <div class="section-head"><div><div class="kicker">14 / PROJECT STRUCTURE</div><h2>建议工程目录</h2><p class="lead">将渲染核心、角色、地形、世界、光照、特效和 UI 分开，后续更容易维护和替换。</p></div></div>
+  <div class="card">
+    <div class="tree">pixel-village-hd2d/
+├── index.html
+├── package.json
+├── public/
+│   └── assets/
+│       ├── characters/
+│       │   ├── hero/  (idle.png, walk.png, attack.png, character.json)
+│       │   └── npcs/
+│       ├── buildings/ (inn.glb, house.glb, shop.glb)
+│       ├── terrain/   (ground-atlas.png, terrain.json, water.png)
+│       ├── vegetation/(trees.glb, plants.glb)
+│       └── effects/   (sword.png, fire.png, glow.png)
+├── src/
+│   ├── main.js
+│   ├── core/      (Renderer, Camera, GameLoop)
+│   ├── actors/    (SpriteAnimator, Character, Controller, NPC)
+│   ├── terrain/   (TileAtlas, Autotile, TerrainChunk, HeightMap)
+│   ├── world/     (BuildingLoader, Vegetation, WorldBuilder)
+│   ├── lighting/  (LightingRig, DayNightSystem, WeatherSystem)
+│   ├── effects/   (ParticleSystem, SwordEffects, PostProcessing)
+│   └── ui/        (Dialogue, Inventory, QuestPanel)
+└── data/
+    ├── maps/      (village.json)
+    ├── characters/
+    ├── dialogues/
+    └── quests/</div>
+  </div>
+</section>
+
+<section id="spec" class="section">
+  <div class="section-head"><div><div class="kicker">15 / BASELINE SPEC</div><h2>第一版技术规格与关键注意事项</h2></div></div>
+  <div class="card">
+    <div class="grid2">
+      <div>
+        <h3>建议第一版参数</h3>
+        <table><tbody>
+          <tr><th>项目</th><th>建议值</th></tr>
+          <tr><td>引擎</td><td>Three.js / WebGLRenderer</td></tr>
+          <tr><td>摄像机</td><td>OrthographicCamera</td></tr>
+          <tr><td>内部渲染</td><td>640 × 360 起步</td></tr>
+          <tr><td>地面 Tile</td><td>1 × 1 世界单位</td></tr>
+          <tr><td>像素密度</td><td>约 32 px / 世界单位</td></tr>
+          <tr><td>人物单帧</td><td>48 × 64 px 起步</td></tr>
+          <tr><td>人物世界高度</td><td>约 2 单位</td></tr>
+          <tr><td>贴图过滤</td><td>NearestFilter</td></tr>
+        </tbody></table>
+      </div>
+      <div>
+        <h3>容易踩的坑</h3>
+        <div class="checklist">
+          <div class="check">所有纹理都要检查颜色空间；颜色贴图用 sRGB，数据贴图不要误设。</div>
+          <div class="check">共享 Texture 的 UV offset 会导致多个角色同步换帧；角色图集状态要隔离。</div>
+          <div class="check">透明 Sprite 的深度写入与排序需要测试；避免大量透明材质重叠。</div>
+          <div class="check">低分辨率像素化会影响阴影边缘，先以可读性为准，不追求每个效果都像素化。</div>
+          <div class="check">PointLight 阴影很贵；灯笼优先用发光材质和不投影的局部光。</div>
+          <div class="check">不要每个 Tile 单独创建 Mesh；用合并几何体和实例化降低 Draw Calls。</div>
+        </div>
+      </div>
+    </div>
+    <div class="callout" style="margin-top:16px"><b>最优先的可运行切片：</b>一名 8 方向像素主角 + 一栋 GLB 像素客栈 + 一小块自动拼接地形 + 白天/夜晚两种光照。这个切片验证成功后，再把相同流程扩展到整个古代村落。</div>
+  </div>
+</section>
+
+<div class="footer">
+  <span>《逸剑风云决》制作解析 × Three.js HD-2D 复刻手册 · 加入真实游戏截图参考</span>
+  <span>建议作为项目设计基线；参数可在原型验证后调整。</span>
+</div>
+</main>
+</div>
+
+<script>
+// Sprite Sheet layout illustration: 8 directions x 4 frames.
+(function(){
+  const g=document.getElementById('sprite-grid');
+  if(!g)return;
+  const ns='http://www.w3.org/2000/svg';
+  const dirs=['南','西南','西','西北','北','东北','东','东南'];
+  for(let r=0;r<8;r++){
+    const label=document.createElementNS(ns,'text');
+    label.setAttribute('x','26');label.setAttribute('y',String(48+r*27));
+    label.setAttribute('font-size','10');label.setAttribute('fill','#68746c');label.textContent=dirs[r];
+    g.appendChild(label);
+    for(let c=0;c<4;c++){
+      const x=68+c*91,y=30+r*27;
+      const bg=document.createElementNS(ns,'rect');
+      bg.setAttribute('x',x);bg.setAttribute('y',y);bg.setAttribute('width','76');bg.setAttribute('height','23');bg.setAttribute('rx','4');
+      bg.setAttribute('fill',c===0?'#e8efe6':'#eeece4');bg.setAttribute('stroke','#d8d5ca');g.appendChild(bg);
+      // tiny pixel-art placeholder figure, not an actual game asset
+      const shift=[0,2,0,-2][c];
+      const parts=[
+        [x+35+shift,y+3,7,5,'#6b4938'],
+        [x+33+shift,y+8,11,7,'#315d4b'],
+        [x+31+shift,y+14,5,6,'#6c7181'],
+        [x+40+shift,y+14,5,6,'#6c7181']
+      ];
+      parts.forEach(p=>{const q=document.createElementNS(ns,'rect');q.setAttribute('x',p[0]);q.setAttribute('y',p[1]);q.setAttribute('width',p[2]);q.setAttribute('height',p[3]);q.setAttribute('fill',p[4]);g.appendChild(q);});
+    }
+  }
+})();
+
+// Day/night demo slider.
+(function(){
+  const slider=document.getElementById('time-slider');
+  if(!slider)return;
+  const timeText=document.getElementById('time-text');
+  const scene=document.getElementById('day-scene');
+  const sun=document.getElementById('day-sun');
+  const lantern=document.getElementById('lantern');
+  const label=document.getElementById('day-label');
+  const tag=document.getElementById('period-tag');
+  const lanternTag=document.getElementById('lantern-tag');
+  function update(){
+    const t=Number(slider.value),h=Math.floor(t),m=Math.round((t-h)*60);
+    timeText.textContent=String(h%24).padStart(2,'0')+':'+String(m).padStart(2,'0');
+    let name,sky,ground,sunOpacity,lanternOpacity;
+    if(t<5||t>=20){name='NIGHT · 夜晚';sky='linear-gradient(#26364d,#596777)';ground='#40564d';sunOpacity=0;lanternOpacity=1;}
+    else if(t<8){name='DAWN · 清晨';sky='linear-gradient(#8a9eaa,#e4b98d)';ground='#66816a';sunOpacity=.65;lanternOpacity=t<6.5?1:.3;}
+    else if(t<16){name='DAYLIGHT · 白天';sky='linear-gradient(#8eb5c2,#e7d4a6)';ground='#6d8c68';sunOpacity=1;lanternOpacity=0;}
+    else if(t<20){name='SUNSET · 黄昏';sky='linear-gradient(#b56e57,#e9bd88)';ground='#5b765f';sunOpacity=.75;lanternOpacity=t>18?1:.25;}
+    scene.style.background=sky;
+    scene.querySelector('.hill').style.background=ground;
+    scene.querySelector('.hill.two').style.background=t<5||t>=20?'#293f3a':'#4d705c';
+    sun.style.opacity=sunOpacity;
+    sun.style.left=(25+((t%24)/24)*50)+'%';
+    lantern.style.opacity=lanternOpacity;
+    label.textContent=name;
+    tag.textContent=t<5||t>=20?'夜晚':t<8?'清晨':t<16?'白天':'黄昏';
+    lanternTag.textContent=lanternOpacity>.5?'灯笼点亮':'灯笼关闭';
+  }
+  slider.addEventListener('input',update);update();
+})();
+
+// Copy buttons for code snippets.
+document.querySelectorAll('[data-copy]').forEach(btn=>{
+  btn.addEventListener('click',async()=>{
+    const el=document.getElementById(btn.dataset.copy);
+    const text=el?.innerText||'';
+    try{
+      await navigator.clipboard.writeText(text);
+      btn.textContent='已复制';
+      setTimeout(()=>btn.textContent='复制代码',1200);
+    }catch(e){
+      btn.textContent='请手动选择';
+      setTimeout(()=>btn.textContent='复制代码',1500);
+    }
+  });
+});
+</script>
+</body>
+</html>

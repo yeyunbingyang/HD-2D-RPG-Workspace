@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#17231f" />
+  <title>HD-2D 武侠 RPG · Three.js 原生建模工作台</title>
+  <link rel="stylesheet" href="./src/style.css" />
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+    }
+  }
+  </script>
+</head>
+<body>
+  <div id="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark">逸</div>
+        <div>
+          <div class="brand-title">HD-2D 场景建模器</div>
+          <div class="brand-subtitle">THREE.JS NATIVE MODELING WORKBENCH</div>
+        </div>
+      </div>
+      <div class="top-center">
+        <span class="project-dot"></span>
+        <span>武侠村落 · 原生程序建模</span>
+        <span class="version">PROTOTYPE 0.1</span>
+      </div>
+      <div class="top-actions">
+        <button class="top-btn" id="save-json" title="导出场景 JSON">保存场景</button>
+        <button class="top-btn" id="load-json" title="导入场景 JSON">载入</button>
+        <button class="top-btn primary" id="export-glb" title="导出当前模型资产为 GLB">导出 GLB</button>
+        <input type="file" id="json-file" accept=".json,application/json" hidden />
+      </div>
+    </header>
+
+    <main class="workspace">
+      <aside class="left-panel panel">
+        <div class="panel-heading">
+          <div>
+            <div class="panel-eyebrow">ASSET LIBRARY</div>
+            <h2>资产工具箱</h2>
+          </div>
+          <span class="tiny-count">NATIVE 3D</span>
+        </div>
+
+        <div class="tool-section">
+          <div class="section-label">建筑 · ARCHITECTURE</div>
+          <div class="asset-grid">
+            <button class="asset-button" data-add="house">
+              <span class="asset-icon house-icon">⌂</span><span>中式民居</span>
+            </button>
+            <button class="asset-button" data-add="pavilion">
+              <span class="asset-icon pavilion-icon">⌑</span><span>亭子</span>
+            </button>
+            <button class="asset-button" data-add="wall">
+              <span class="asset-icon wall-icon">▤</span><span>围墙</span>
+            </button>
+            <button class="asset-button" data-add="gate">
+              <span class="asset-icon gate-icon">门</span><span>牌楼门</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="tool-section">
+          <div class="section-label">自然环境 · NATURE</div>
+          <div class="asset-grid">
+            <button class="asset-button" data-add="tree">
+              <span class="asset-icon tree-icon">♣</span><span>树木</span>
+            </button>
+            <button class="asset-button" data-add="pine">
+              <span class="asset-icon pine-icon">♠</span><span>松树</span>
+            </button>
+            <button class="asset-button" data-add="rock">
+              <span class="asset-icon rock-icon">◆</span><span>岩石</span>
+            </button>
+            <button class="asset-button" data-add="bush">
+              <span class="asset-icon bush-icon">✿</span><span>灌木</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="tool-section">
+          <div class="section-label">场景构件 · PROPS</div>
+          <div class="asset-grid">
+            <button class="asset-button" data-add="well">
+              <span class="asset-icon well-icon">◎</span><span>水井</span>
+            </button>
+            <button class="asset-button" data-add="lantern">
+              <span class="asset-icon lantern-icon">灯</span><span>灯笼柱</span>
+            </button>
+            <button class="asset-button" data-add="path">
+              <span class="asset-icon path-icon">▦</span><span>石板路</span>
+            </button>
+            <button class="asset-button" data-add="rockcluster">
+              <span class="asset-icon rock-icon">⬟</span><span>石堆</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="tool-section tips-box">
+          <div class="section-label">当前原型能力</div>
+          <div class="tip-line"><i class="tip-check"></i>不依赖 Blender / GLB</div>
+          <div class="tip-line"><i class="tip-check"></i>Three.js 原生 Mesh 生成</div>
+          <div class="tip-line"><i class="tip-check"></i>支持选择、移动、旋转、缩放</div>
+          <div class="tip-line"><i class="tip-check"></i>JSON 场景保存与恢复</div>
+          <div class="tip-line"><i class="tip-check"></i>可选导出 GLB</div>
+        </div>
+      </aside>
+
+      <section class="viewport-wrap">
+        <div class="viewport-toolbar">
+          <div class="toolbar-group">
+            <button class="mode-btn active" data-mode="select" title="选择 (Q)">↖ <span>选择</span></button>
+            <button class="mode-btn" data-mode="translate" title="移动 (W)">✥ <span>移动</span></button>
+            <button class="mode-btn" data-mode="rotate" title="旋转 (E)">⟳ <span>旋转</span></button>
+            <button class="mode-btn" data-mode="scale" title="缩放 (R)">⤢ <span>缩放</span></button>
+          </div>
+          <div class="toolbar-divider"></div>
+          <div class="toolbar-group">
+            <button class="icon-btn" id="focus-selected" title="聚焦选中对象">◎</button>
+            <button class="icon-btn" id="toggle-grid" title="显示/隐藏网格">▦</button>
+            <button class="icon-btn" id="toggle-shadows" title="开关阴影">◐</button>
+            <button class="icon-btn danger" id="delete-selected" title="删除选中对象">⌫</button>
+          </div>
+          <div class="viewport-hint">点击选择 · 左键空白处旋转 · 右键平移 · 滚轮缩放</div>
+        </div>
+
+        <div id="viewport">
+          <div class="loading-screen" id="loading-screen">
+            <div class="loader-mark">逸</div>
+            <div class="loading-title">正在构建武侠村落</div>
+            <div class="loading-sub">GENERATING PROCEDURAL SCENE...</div>
+          </div>
+          <div class="view-cube"><span>TOP</span><b>NE</b><i>FRONT</i></div>
+          <div class="viewport-footer">
+            <span><b class="status-dot"></b><span id="status-text">场景已就绪</span></span>
+            <span id="object-count">0 OBJECTS</span>
+            <span>ORTHOGRAPHIC · ISOMETRIC</span>
+          </div>
+        </div>
+      </section>
+
+      <aside class="right-panel panel">
+        <div class="panel-heading">
+          <div>
+            <div class="panel-eyebrow">SCENE & INSPECTOR</div>
+            <h2>场景与属性</h2>
+          </div>
+        </div>
+
+        <div class="hierarchy-section">
+          <div class="subheading"><span>场景层级</span><span id="hierarchy-count">0</span></div>
+          <div id="scene-tree" class="scene-tree"></div>
+        </div>
+
+        <div class="inspector-section">
+          <div class="subheading"><span>对象属性</span><span class="muted" id="selected-type">未选择</span></div>
+          <div id="empty-inspector" class="empty-inspector">
+            <div class="empty-crosshair">⌖</div>
+            <b>尚未选择对象</b>
+            <span>在场景中点击一个模型开始编辑</span>
+          </div>
+          <div id="inspector" class="inspector hidden">
+            <label class="field-label">对象名称</label>
+            <input class="text-input" id="object-name" type="text" />
+            <div class="inspector-divider"></div>
+            <div class="field-group-title">位置 POSITION</div>
+            <div class="triple-fields">
+              <label><span>X</span><input id="pos-x" type="number" step="0.1"></label>
+              <label><span>Y</span><input id="pos-y" type="number" step="0.1"></label>
+              <label><span>Z</span><input id="pos-z" type="number" step="0.1"></label>
+            </div>
+            <div class="field-group-title">旋转 ROTATION</div>
+            <div class="triple-fields">
+              <label><span>X°</span><input id="rot-x" type="number" step="5"></label>
+              <label><span>Y°</span><input id="rot-y" type="number" step="5"></label>
+              <label><span>Z°</span><input id="rot-z" type="number" step="5"></label>
+            </div>
+            <div class="field-group-title">缩放 SCALE</div>
+            <div class="triple-fields">
+              <label><span>X</span><input id="scale-x" type="number" step="0.1" min="0.1"></label>
+              <label><span>Y</span><input id="scale-y" type="number" step="0.1" min="0.1"></label>
+              <label><span>Z</span><input id="scale-z" type="number" step="0.1" min="0.1"></label>
+            </div>
+            <div id="house-materials" class="material-controls hidden">
+              <div class="inspector-divider"></div>
+              <div class="field-group-title">建筑材质 MATERIALS</div>
+              <label class="color-field"><span>墙体颜色</span><input type="color" id="wall-color" value="#c9aa7d"></label>
+              <label class="color-field"><span>屋顶颜色</span><input type="color" id="roof-color" value="#68443a"></label>
+            </div>
+            <div class="inspector-divider"></div>
+            <div class="inspector-actions">
+              <button class="small-btn" id="duplicate-selected">复制对象</button>
+              <button class="small-btn danger-text" id="remove-selected">删除对象</button>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </main>
+
+    <div class="toast" id="toast"></div>
+  </div>
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>

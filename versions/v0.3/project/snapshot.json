@@ -1,0 +1,24 @@
+{
+  "version": "0.3",
+  "title": "参数化中式民居编辑器",
+  "created": "2026-12-12",
+  "snapshot_type": "immutable-release",
+  "feature_ids": [
+    "R-013"
+  ],
+  "changes": [
+    "Three.js 原生参数化民居生成",
+    "主体尺寸、屋顶/飞檐、门窗和前廊独立参数",
+    "四组材质独立配色",
+    "场景 JSON 保存/载入建筑参数，复制保留配置",
+    "修正后续版本发布脚本中的历史 ZIP 相对路径"
+  ],
+  "validation": {
+    "javascript_syntax": "passed",
+    "portal_javascript_syntax": "passed",
+    "dom_id_check": "passed",
+    "house_parameter_binding_check": "passed",
+    "previous_snapshots": "v0.1 and v0.2 preserved byte-for-byte",
+    "browser_visual_test": "not_completed_external_threejs_cdn_unavailable_in_build_environment"
+  }
+}
