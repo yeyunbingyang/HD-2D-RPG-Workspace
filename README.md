@@ -18,7 +18,7 @@ py server.py --host 127.0.0.1 --port 8000
 
 远程同步要求本机安装 Git for Windows。
 
-首次运行需要联网加载 Three.js CDN 与知识库中的外部截图。
+建模工作台首次运行需要联网加载 Three.js。知识库截图保存在 `docs/assets/knowledge/`，可离线查看。
 
 ## v0.3 新增：参数化中式民居
 
