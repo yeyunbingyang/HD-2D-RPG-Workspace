@@ -20,6 +20,14 @@ py server.py --host 127.0.0.1 --port 8000
 
 建模工作台首次运行需要联网加载 Three.js。知识库截图保存在 `docs/assets/knowledge/`，可离线查看。
 
+## 风栖渡 · HD-2D 场景模板
+
+启动工作台后，在「建模工作台」右上角点击「风栖渡场景模板」，或直接访问 [本地场景](http://localhost:8000/templates/windward/)。按空格播放导览，点击锁形图标后可在同一机位对比六种渲染阶段。
+
+[模板源码与改造指南](templates/windward/) · [下载独立离线版和源码](templates/windward/windward.zip?raw=true)
+
+模板可整目录复制，使用本地 Three.js 和 WebGL 2，独立于建模器的场景 JSON 与历史快照运行。
+
 ## v0.3 新增：参数化中式民居
 
 选择场景中的“中式民居”，右侧检查器会出现参数化建筑编辑器：
